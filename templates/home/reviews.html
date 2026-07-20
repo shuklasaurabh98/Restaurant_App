@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Guest Reviews — {{ SITE_NAME }}{% endblock %}
+{% block meta_description %}Read what diners say about {{ SITE_NAME }} — ratings for butter chicken, biryani, pizzas, family meals, and more.{% endblock %}
+{% block body_class %}page-reviews{% endblock %}
+
+{% block content %}
+<section class="reviews-hero">
+  <div class="container reviews-hero__inner">
+    <div class="reviews-hero__copy">
+      <p class="section-eyebrow">Guest voices</p>
+      <h1 class="section-title">Loved by families in Pratapgarh</h1>
+      <p class="section-copy">
+        Real feedback from diners who’ve tasted our kitchen — from tandoor classics to weekend combos.
+      </p>
+      <div class="reviews-hero__actions">
+        <a href="{% url 'menu:list' %}" class="btn btn-brand btn-lg">Explore the menu</a>
+        <a href="{% url 'bookings:book' %}" class="btn btn-outline-brand btn-lg">Book a table</a>
+      </div>
+    </div>
+    <div class="reviews-stats-panel">
+      <div class="reviews-stats-panel__score">
+        <span class="reviews-stats-panel__number">{{ stats.average }}</span>
+        <div class="review-stars review-stars--lg" aria-hidden="true">
+          {% for i in "12345" %}
+          <i class="bi bi-star-fill"></i>
+          {% endfor %}
+        </div>
+        <span class="reviews-stats-panel__label">Average from {{ stats.total }} review{{ stats.total|pluralize }}</span>
+      </div>
+      <div class="reviews-stats-panel__grid">
+        <div class="reviews-stat-tile">
+          <strong>{{ stats.five_star }}</strong>
+          <span>5-star reviews</span>
+        </div>
+        <div class="reviews-stat-tile">
+          <strong>{{ stats.recommend_pct }}%</strong>
+          <span>Would recommend</span>
+        </div>
+        <div class="reviews-stat-tile">
+          <strong>12+</strong>
+          <span>Years serving</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% if featured_reviews %}
+<section class="section pt-0">
+  <div class="container">
+    <div class="section-head mb-3">
+      <p class="section-eyebrow">Spotlight</p>
+      <h2 class="section-title mb-0">Featured praise</h2>
+    </div>
+    <div class="row g-3 g-md-4">
+      {% for review in featured_reviews %}
+      <div class="col-md-4">
+        <article class="review-spotlight">
+          <div class="review-spotlight__top">
+            <span class="review-card__avatar review-card__avatar--lg" aria-hidden="true">
+              {{ review.user.first_name|slice:":1"|upper }}{{ review.user.last_name|slice:":1"|upper }}
+            </span>
+            <div>
+              <strong>{{ review.user.get_full_name|default:review.user.email }}</strong>
+              <div class="review-stars" aria-label="{{ review.rating }} out of 5">
+                {% for i in "12345" %}
+                <i class="bi {% if forloop.counter <= review.rating %}bi-star-fill{% else %}bi-star{% endif %}"></i>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+          <blockquote class="review-spotlight__quote">“{{ review.comment }}”</blockquote>
+          <footer class="review-spotlight__meta">
+            <a href="{% url 'menu:detail' review.food.slug %}" class="text-link">{{ review.food.name }}</a>
+            · {{ review.created_at|date:"M Y" }}
+          </footer>
+        </article>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="section pt-0">
+  <div class="container">
+    <div class="reviews-highlights">
+      {% for item in highlights %}
+      <div class="reviews-highlight-tile">
+        <i class="bi {{ item.icon }}" aria-hidden="true"></i>
+        <div>
+          <strong>{{ item.title }}</strong>
+          <span>{{ item.blurb }}</span>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section section-reviews-list pt-0">
+  <div class="container">
+    <div class="section-head d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
+      <div>
+        <p class="section-eyebrow">All feedback</p>
+        <h2 class="section-title mb-0">Every guest review</h2>
+      </div>
+      <div class="gallery-filters reviews-filters">
+        {% for filter in rating_filters %}
+        <a
+          href="{% url 'home:reviews' %}{% if filter.value %}?rating={{ filter.value }}{% endif %}"
+          class="gallery-filter{% if active_rating == filter.value %} is-active{% endif %}"
+        >{{ filter.label }}</a>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="row g-3 g-md-4">
+      {% for review in reviews %}
+      <div class="col-md-6 col-lg-4">
+        <article class="review-card">
+          <div class="review-card__header">
+            <span class="review-card__avatar" aria-hidden="true">
+              {{ review.user.first_name|slice:":1"|upper }}{{ review.user.last_name|slice:":1"|upper }}
+            </span>
+            <div class="review-card__who">
+              <strong>{{ review.user.get_full_name|default:review.user.email }}</strong>
+              <span>{{ review.created_at|date:"d M Y" }}</span>
+            </div>
+            <div class="review-stars ms-auto" aria-label="{{ review.rating }} out of 5">
+              {% for i in "12345" %}
+              <i class="bi {% if forloop.counter <= review.rating %}bi-star-fill{% else %}bi-star{% endif %}"></i>
+              {% endfor %}
+            </div>
+          </div>
+          <p class="review-card__text">“{{ review.comment }}”</p>
+          <div class="review-card__dish">
+            <span class="review-card__dish-label">Ordered</span>
+            <a href="{% url 'menu:detail' review.food.slug %}">{{ review.food.name }}</a>
+            <span class="badge-soft">{{ review.food.category.name }}</span>
+          </div>
+        </article>
+      </div>
+      {% empty %}
+      <div class="col-12">
+        <div class="order-summary-card text-center py-5">
+          <p class="section-copy mb-3">No reviews match this filter yet.</p>
+          <a href="{% url 'home:reviews' %}" class="btn btn-outline-brand">Show all reviews</a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    {% if page_obj.has_other_pages %}
+    <nav class="reviews-pagination mt-4" aria-label="Reviews pages">
+      <ul class="pagination justify-content-center mb-0">
+        {% if page_obj.has_previous %}
+        <li class="page-item">
+          <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if active_rating %}&rating={{ active_rating }}{% endif %}">Previous</a>
+        </li>
+        {% endif %}
+        <li class="page-item disabled">
+          <span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        </li>
+        {% if page_obj.has_next %}
+        <li class="page-item">
+          <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if active_rating %}&rating={{ active_rating }}{% endif %}">Next</a>
+        </li>
+        {% endif %}
+      </ul>
+    </nav>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section section-reviews-cta">
+  <div class="container reviews-cta-panel">
+    <div>
+      <p class="section-eyebrow">Your turn</p>
+      <h2 class="section-title mb-2">Dined with us recently?</h2>
+      <p class="section-copy mb-0">Order a favourite dish and leave a review on its menu page — it helps other families discover what to try first.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <a href="{% url 'orders:online' %}" class="btn btn-brand btn-lg">Order now</a>
+      <a href="{% url 'menu:list' %}" class="btn btn-outline-brand btn-lg">Browse menu</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

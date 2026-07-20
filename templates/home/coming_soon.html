@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }} — {{ SITE_NAME }}{% endblock %}
+
+{% block content %}
+<section class="page-hero page-hero--compact">
+  <div class="container">
+    <p class="section-eyebrow">Coming soon</p>
+    <h1 class="section-title">{{ page_title }}</h1>
+    <p class="section-copy">{{ page_blurb }}</p>
+    <a href="{% url 'home:index' %}" class="btn btn-brand">Back to home</a>
+  </div>
+</section>
+{% endblock %}

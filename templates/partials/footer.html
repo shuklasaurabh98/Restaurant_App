@@ -1,0 +1,58 @@
+{% load static %}
+<footer class="site-footer">
+  <div class="container">
+    <div class="row g-4 footer-grid">
+      <div class="col-lg-4">
+        <div class="brand-mark brand-mark--footer mb-3">
+          <img
+            class="brand-mark__logo brand-mark__logo--lg"
+            src="{% static 'images/brand/logo.png' %}"
+            alt="{{ SITE_NAME }}"
+            width="72"
+            height="72"
+          >
+          <span class="brand-mark__text">{{ SITE_NAME }}</span>
+        </div>
+        <p class="footer-tagline">{{ SITE_TAGLINE }}</p>
+        <div class="social-links">
+          {% if SITE_INSTAGRAM %}<a href="{{ SITE_INSTAGRAM }}" target="_blank" rel="noopener" aria-label="Instagram"><i class="bi bi-instagram"></i></a>{% endif %}
+          {% if SITE_FACEBOOK %}<a href="{{ SITE_FACEBOOK }}" target="_blank" rel="noopener" aria-label="Facebook"><i class="bi bi-facebook"></i></a>{% endif %}
+          {% if SITE_TWITTER %}<a href="{{ SITE_TWITTER }}" target="_blank" rel="noopener" aria-label="X"><i class="bi bi-twitter-x"></i></a>{% endif %}
+          {% if SITE_WHATSAPP %}<a href="https://wa.me/{{ SITE_WHATSAPP }}" target="_blank" rel="noopener" aria-label="WhatsApp"><i class="bi bi-whatsapp"></i></a>{% endif %}
+        </div>
+      </div>
+      <div class="col-6 col-lg-2">
+        <h3 class="footer-heading">Explore</h3>
+        <ul class="footer-links">
+          <li><a href="{% url 'menu:list' %}">Menu</a></li>
+          <li><a href="{% url 'bookings:book' %}">Reservations</a></li>
+          <li><a href="{% url 'orders:online' %}">Order Online</a></li>
+          <li><a href="{% url 'home:gallery' %}">Gallery</a></li>
+          <li><a href="{% url 'home:reviews' %}">Reviews</a></li>
+        </ul>
+      </div>
+      <div class="col-6 col-lg-2">
+        <h3 class="footer-heading">Company</h3>
+        <ul class="footer-links">
+          <li><a href="{% url 'home:about' %}">About</a></li>
+          <li><a href="{% url 'contact:contact' %}">Contact</a></li>
+          <li><a href="{% url 'home:faq' %}">FAQ</a></li>
+          <li><a href="{% url 'home:terms' %}">Terms</a></li>
+          <li><a href="{% url 'home:privacy' %}">Privacy</a></li>
+        </ul>
+      </div>
+      <div class="col-lg-4">
+        <h3 class="footer-heading">Visit</h3>
+        <ul class="footer-contact">
+          <li><i class="bi bi-geo-alt"></i> {{ SITE_ADDRESS }}</li>
+          <li><i class="bi bi-telephone"></i> {{ SITE_PHONE }}</li>
+          <li><i class="bi bi-envelope"></i> {{ SITE_EMAIL }}</li>
+          <li><i class="bi bi-clock"></i> {{ SITE_HOURS }}</li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; {% now "Y" %} {{ SITE_NAME }}. All rights reserved.</p>
+    </div>
+  </div>
+</footer>

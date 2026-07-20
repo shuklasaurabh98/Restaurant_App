@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Pay for order — {{ SITE_NAME }}{% endblock %}
+
+{% block content %}
+<section class="page-hero page-hero--compact">
+  <div class="container">
+    <p class="section-eyebrow">Online payment</p>
+    <h1 class="section-title">Pay securely</h1>
+    <div class="row g-4 justify-content-center">
+      <div class="col-lg-6">
+        <div class="order-summary-card">
+          <p class="section-copy mb-2">Order <strong>{{ order.order_number }}</strong></p>
+          <div class="d-flex justify-content-between fw-bold mb-3">
+            <span>Amount due</span>
+            <span>₹{{ order.total }}</span>
+          </div>
+          <ul class="list-unstyled mb-4">
+            {% for item in order.items.all %}
+            <li class="d-flex justify-content-between py-2 border-bottom border-secondary-subtle">
+              <span>{{ item.quantity }}× {{ item.food_name }}</span>
+              <span>₹{{ item.line_total }}</span>
+            </li>
+            {% endfor %}
+          </ul>
+
+          {% if payment_demo_mode %}
+          <div class="alert alert-warning" role="status">
+            Razorpay test keys are not configured. Use demo payment for local testing,
+            or add <code>RAZORPAY_KEY_ID</code> and <code>RAZORPAY_KEY_SECRET</code> in <code>.env</code>.
+          </div>
+          <button type="button" class="btn btn-brand btn-lg w-100" id="demoPayBtn">
+            Complete demo payment
+          </button>
+          {% else %}
+          <div class="alert alert-info mb-3" role="status">
+            <strong>How to pay in test mode</strong>
+            <ol class="mb-2 mt-2 ps-3">
+              <li>If you see <strong>UPI</strong>: use ID <code>success@razorpay</code></li>
+              <li>If UPI is missing: use <strong>Netbanking</strong> → pick any bank → click <strong>Success</strong> on the mock bank page</li>
+              <li>Avoid <strong>Cards</strong> for now (your account blocks international / may block cards)</li>
+            </ol>
+            <p class="mb-0 small">
+              To turn on UPI in Razorpay:
+              Dashboard → <strong>Account &amp; Settings</strong> → <strong>Payment methods</strong> → enable <strong>UPI</strong>
+              (keep Test Mode ON).
+              <a href="https://dashboard.razorpay.com/app/website-app-settings/payment-methods" target="_blank" rel="noopener">Open payment methods</a>
+            </p>
+          </div>
+          <button type="button" class="btn btn-brand btn-lg w-100" id="rzpPayBtn">
+            Pay ₹{{ order.total }} with Razorpay
+          </button>
+          {% if allow_dev_bypass %}
+          <button type="button" class="btn btn-outline-brand btn-lg w-100 mt-2" id="demoPayBtn">
+            Complete test payment (skip Razorpay)
+          </button>
+          <p class="section-copy small mt-2 mb-0 text-center">
+            Dev-only bypass while <code>DEBUG=True</code>. Hidden in production.
+          </p>
+          {% endif %}
+          {% endif %}
+
+          <p class="section-copy small mt-3 mb-0 text-center" id="payStatus" hidden></p>
+          <a href="{% url 'orders:list' %}" class="btn btn-ghost w-100 mt-3">Back to my orders</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+{% if not payment_demo_mode %}
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+{% endif %}
+<script>
+(function () {
+  const verifyUrl = "{{ verify_url }}";
+  const csrfToken = "{{ csrf_token }}";
+  const statusEl = document.getElementById("payStatus");
+
+  function showStatus(msg, isError) {
+    if (!statusEl) return;
+    statusEl.hidden = false;
+    statusEl.textContent = msg;
+    statusEl.classList.toggle("text-danger", !!isError);
+  }
+
+  function postVerify(payload) {
+    const body = new URLSearchParams(payload);
+    return fetch(verifyUrl, {
+      method: "POST",
+      headers: {
+        "X-CSRFToken": csrfToken,
+        "Content-Type": "application/x-www-form-urlencoded",
+      },
+      body: body.toString(),
+      credentials: "same-origin",
+    }).then(function (res) {
+      return res.json().then(function (data) {
+        if (!res.ok || !data.ok) {
+          throw new Error((data && data.error) || "Payment verification failed.");
+        }
+        return data;
+      });
+    });
+  }
+
+  const demoBtn = document.getElementById("demoPayBtn");
+  if (demoBtn) {
+    demoBtn.addEventListener("click", function () {
+      demoBtn.disabled = true;
+      showStatus("Confirming test payment…");
+      postVerify({ demo: "1" })
+        .then(function (data) {
+          window.location.href = data.redirect;
+        })
+        .catch(function (err) {
+          demoBtn.disabled = false;
+          showStatus(err.message || "Payment failed.", true);
+        });
+    });
+  }
+
+  const rzpBtn = document.getElementById("rzpPayBtn");
+  if (rzpBtn && typeof Razorpay !== "undefined") {
+    rzpBtn.addEventListener("click", function () {
+      const options = {
+        key: "{{ razorpay_key_id }}",
+        amount: {{ razorpay_amount_paise }},
+        currency: "INR",
+        name: "{{ site_name|escapejs }}",
+        description: "Order {{ order.order_number }}",
+        order_id: "{{ order.razorpay_order_id }}",
+        // Let Razorpay show methods enabled on the merchant account
+        method: {
+          netbanking: true,
+          card: true,
+          upi: true,
+          wallet: true
+        },
+        prefill: {
+          name: "{{ order.customer_name|escapejs }}",
+          contact: "{{ order.customer_phone|escapejs }}",
+          email: "{{ request.user.email|escapejs }}",
+          method: "netbanking"
+        },
+        theme: { color: "#0f3d32" },
+        handler: function (response) {
+          showStatus("Verifying payment…");
+          rzpBtn.disabled = true;
+          postVerify({
+            razorpay_order_id: response.razorpay_order_id,
+            razorpay_payment_id: response.razorpay_payment_id,
+            razorpay_signature: response.razorpay_signature
+          })
+            .then(function (data) {
+              window.location.href = data.redirect;
+            })
+            .catch(function (err) {
+              rzpBtn.disabled = false;
+              showStatus(err.message || "Payment verification failed.", true);
+            });
+        },
+        modal: {
+          ondismiss: function () {
+            showStatus("Payment cancelled. You can try again anytime.", true);
+          }
+        }
+      };
+      const rzp = new Razorpay(options);
+      rzp.open();
+    });
+  }
+})();
+</script>
+{% endblock %}

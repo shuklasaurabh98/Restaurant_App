@@ -1,0 +1,14 @@
+{% load socialaccount %}
+{% get_providers as socialaccount_providers %}
+{% if socialaccount_providers %}
+  <div class="auth-divider"><span>or continue with</span></div>
+  <div class="social-auth">
+    {% for provider in socialaccount_providers %}
+      {% if provider.id == "google" %}
+        <a class="btn btn-outline-brand w-100" href="{% provider_login_url provider.id process='login' %}">
+          <i class="bi bi-google me-2"></i> Google
+        </a>
+      {% endif %}
+    {% endfor %}
+  </div>
+{% endif %}

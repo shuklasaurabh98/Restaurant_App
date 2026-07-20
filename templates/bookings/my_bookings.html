@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}My Bookings — {{ SITE_NAME }}{% endblock %}
+
+{% block content %}
+<section class="page-hero page-hero--compact">
+  <div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+      <div>
+        <p class="section-eyebrow">Reservations</p>
+        <h1 class="section-title mb-0">My bookings</h1>
+      </div>
+      <a href="{% url 'bookings:book' %}" class="btn btn-brand">Book a table</a>
+    </div>
+    {% for booking in bookings %}
+    <div class="order-summary-card mb-3">
+      <div class="d-flex flex-wrap justify-content-between gap-2">
+        <div>
+          <strong>{{ booking.booking_number }}</strong>
+          <div class="section-copy mb-0">
+            {{ booking.booking_date }} · {{ booking.time_slot_label }} · {{ booking.guests }} guests
+          </div>
+        </div>
+        <div class="text-end">
+          <span class="badge-soft">{{ booking.get_status_display }}</span>
+          <div><a href="{% url 'bookings:detail' booking.booking_number %}" class="text-link">View</a></div>
+        </div>
+      </div>
+    </div>
+    {% empty %}
+    <p class="section-copy">No bookings yet.</p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

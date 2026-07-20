@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}Receipt {{ order.order_number }} — {{ SITE_NAME }}{% endblock %}
+
+{% block content %}
+<section class="page-hero page-hero--compact">
+  <div class="container narrow">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+      <div>
+        <p class="section-eyebrow mb-1">Receipt</p>
+        <h1 class="section-title mb-0">{{ order.order_number }}</h1>
+      </div>
+      <button class="btn btn-outline-brand btn-sm" type="button" onclick="window.print()">Print</button>
+    </div>
+
+    <p class="section-copy mb-3">
+      Placed at: <strong>{{ order.placed_at }}</strong>
+      · {{ order.get_status_display }}
+    </p>
+
+    <div class="order-summary-card text-start">
+      <h2 class="h5 mb-3">Customer</h2>
+      <p class="section-copy mb-1">
+        <strong>{{ order.customer_name }}</strong> · {{ order.customer_phone }}
+      </p>
+      {% if order.customer_email %}<p class="section-copy mb-0">Email: {{ order.customer_email }}</p>{% endif %}
+
+      <hr class="my-3">
+
+      <h2 class="h5 mb-3">Items</h2>
+      <ul class="list-unstyled mb-3">
+        {% for item in order.items.all %}
+        <li class="d-flex justify-content-between py-2 border-bottom border-secondary-subtle">
+          <span>{{ item.quantity }}× {{ item.food_name }}</span>
+          <span>₹{{ item.line_total }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+
+      <div class="d-flex justify-content-between mt-1"><span>Subtotal</span><span>₹{{ order.subtotal }}</span></div>
+      <div class="d-flex justify-content-between"><span>Delivery</span><span>₹{{ order.delivery_fee }}</span></div>
+      {% if order.discount_amount > 0 %}
+      <div class="d-flex justify-content-between"><span>Discount</span><span>-₹{{ order.discount_amount }}</span></div>
+      {% endif %}
+      <div class="d-flex justify-content-between fw-bold mt-2"><span>Total</span><span>₹{{ order.total }}</span></div>
+
+      <hr class="my-3">
+
+      <h2 class="h5 mb-3">Delivery & Payment</h2>
+      <p class="section-copy mb-1"><strong>Fulfillment:</strong> {{ order.get_fulfillment_type_display }}</p>
+      {% if order.fulfillment_type == "delivery" and order.delivery_address %}
+      <p class="section-copy mb-1"><strong>Address:</strong> {{ order.delivery_address }}</p>
+      {% endif %}
+      <p class="section-copy mb-0">
+        <strong>Payment:</strong> {{ order.get_payment_method_display }} · {{ order.get_payment_status_display }}
+      </p>
+    </div>
+  </div>
+</section>
+{% endblock %}
+

@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Offers — {{ SITE_NAME }}{% endblock %}
+{% block meta_description %}Limited-time discounts on pizzas, biryani, burgers, desserts and more at {{ SITE_NAME }}.{% endblock %}
+
+{% block content %}
+<section class="offers-hero">
+  <div class="container offers-hero__inner">
+    <div class="offers-hero__copy">
+      <p class="section-eyebrow">Special offers</p>
+      <h1 class="section-title">Save on favourites</h1>
+      <p class="section-copy">
+        {{ offer_count }} dishes on discount right now. Prices update automatically when you order.
+      </p>
+      <div class="offers-hero__actions">
+        <a href="{% url 'orders:online' %}" class="btn btn-brand btn-lg">Order with offers</a>
+        <a href="{% url 'menu:list' %}" class="btn btn-outline-brand btn-lg">Full menu</a>
+      </div>
+    </div>
+    <div class="offers-hero__promos">
+      {% for promo in promos %}
+      <div class="offers-promo-tile">
+        <i class="bi {{ promo.icon }}" aria-hidden="true"></i>
+        <div>
+          <strong>{{ promo.label }}</strong>
+          <span>{{ promo.blurb }}</span>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% if top_offers %}
+<section class="section pt-0">
+  <div class="container">
+    <div class="section-head mb-3">
+      <p class="section-eyebrow">Biggest savings</p>
+      <h2 class="section-title mb-0">Top deals today</h2>
+    </div>
+    <div class="row g-3">
+      {% for food in top_offers %}
+      <div class="col-md-4">
+        <a href="{% url 'menu:detail' food.slug %}" class="offer-banner">
+          {% if food.image_static %}
+          <img class="offer-banner__img" src="{% static food.image_static %}" alt="" loading="lazy">
+          {% elif food.image %}
+          <img class="offer-banner__img" src="{{ food.image.url }}" alt="" loading="lazy">
+          {% endif %}
+          <span class="offer-banner__shade" aria-hidden="true"></span>
+          <span class="offer-banner__pct">{{ food.discount|floatformat:0 }}% OFF</span>
+          <strong class="offer-banner__name">{{ food.name }}</strong>
+          <span class="offer-banner__cat">{{ food.category.name }}</span>
+          <span class="offer-banner__price">
+            <span class="price-now">₹{{ food.discounted_price }}</span>
+            <span class="price-was">₹{{ food.price }}</span>
+          </span>
+        </a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="section section-menu-list pt-0">
+  <div class="container">
+    <div class="section-head mb-3">
+      <p class="section-eyebrow">All discounts</p>
+      <h2 class="section-title mb-0">Every offer on the menu</h2>
+    </div>
+    <div class="row g-3 g-md-4">
+      {% for food in offers %}
+      <div class="col-6 col-lg-4">
+        <article class="menu-card">
+          <a href="{% url 'menu:detail' food.slug %}" class="menu-card__media">
+            {% if food.image %}
+              <img src="{{ food.image.url }}" alt="{{ food.name }}" loading="lazy">
+            {% elif food.image_static %}
+              <img src="{% static food.image_static %}" alt="{{ food.name }}" loading="lazy">
+            {% else %}
+              <div class="menu-card__placeholder"></div>
+            {% endif %}
+            <span class="diet-badge diet-badge--{{ food.diet_type }}">{% if food.is_veg %}VEG{% elif food.diet_type == 'egg' %}EGG{% else %}NON-VEG{% endif %}</span>
+            <span class="offer-pill">{{ food.discount|floatformat:0 }}% off</span>
+          </a>
+          <div class="menu-card__body">
+            <div class="menu-card__meta">
+              <span>{{ food.category.name }}</span>
+              {% if food.is_popular %}<span class="badge-soft">Popular</span>{% endif %}
+            </div>
+            <h2 class="menu-card__title"><a href="{% url 'menu:detail' food.slug %}">{{ food.name }}</a></h2>
+            <p class="menu-card__desc">{{ food.description|truncatechars:90 }}</p>
+            <div class="menu-card__footer">
+              <div class="menu-card__price">
+                <span class="price-now">₹{{ food.discounted_price }}</span>
+                <span class="price-was">₹{{ food.price }}</span>
+              </div>
+              <span class="menu-card__rating"><i class="bi bi-star-fill"></i> {{ food.rating }}</span>
+            </div>
+            <div class="mt-3 d-grid gap-2">
+              <a href="{% url 'orders:checkout_item' food.slug %}" class="btn btn-brand btn-sm">Order now</a>
+            </div>
+          </div>
+        </article>
+      </div>
+      {% empty %}
+      <div class="col-12">
+        <p class="section-copy">No active offers right now. <a href="{% url 'menu:list' %}">Browse the full menu</a>.</p>
+      </div>
+      {% endfor %}
+    </div>
+
+    {% if is_paginated %}
+    <nav class="mt-4" aria-label="Offers pages">
+      <ul class="pagination justify-content-center">
+        {% if page_obj.has_previous %}
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a></li>
+        {% endif %}
+        <li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
+        {% if page_obj.has_next %}
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a></li>
+        {% endif %}
+      </ul>
+    </nav>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

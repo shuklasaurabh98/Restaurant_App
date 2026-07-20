@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}Menu — {{ SITE_NAME }}{% endblock %}
+{% block meta_description %}Browse our full restaurant menu — starters, pizzas, Indian, Chinese, pasta, desserts and more.{% endblock %}
+
+{% block content %}
+<section class="page-hero page-hero--compact">
+  <div class="container">
+    <p class="section-eyebrow">Our menu</p>
+    <h1 class="section-title">What we serve today</h1>
+    <p class="section-copy">Everyday restaurant favourites — from starters and pizzas to Indian thalis, Chinese, pasta, drinks, and combos.</p>
+
+    <form method="get" class="menu-toolbar row g-2 align-items-end">
+      <div class="col-md-4">
+        <label class="form-label" for="menuSearch">Search</label>
+        <input id="menuSearch" type="search" name="q" value="{{ search_q }}" class="form-control" placeholder="Search dishes…">
+      </div>
+      <div class="col-6 col-md-2">
+        <label class="form-label" for="menuDiet">Diet</label>
+        <select id="menuDiet" name="diet" class="form-select">
+          <option value="">All</option>
+          <option value="veg" {% if active_diet == 'veg' %}selected{% endif %}>Veg</option>
+          <option value="non_veg" {% if active_diet == 'non_veg' %}selected{% endif %}>Non-Veg</option>
+          <option value="egg" {% if active_diet == 'egg' %}selected{% endif %}>Egg</option>
+        </select>
+      </div>
+      <div class="col-6 col-md-3">
+        <label class="form-label" for="menuSort">Sort</label>
+        <select id="menuSort" name="sort" class="form-select">
+          <option value="default" {% if active_sort == 'default' %}selected{% endif %}>Recommended</option>
+          <option value="price_asc" {% if active_sort == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+          <option value="price_desc" {% if active_sort == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+          <option value="rating" {% if active_sort == 'rating' %}selected{% endif %}>Top rated</option>
+          <option value="name" {% if active_sort == 'name' %}selected{% endif %}>Name A–Z</option>
+        </select>
+      </div>
+      <div class="col-md-3">
+        {% if active_category %}<input type="hidden" name="category" value="{{ active_category }}">{% endif %}
+        <button type="submit" class="btn btn-brand w-100">Apply</button>
+      </div>
+    </form>
+
+    <div class="gallery-filters mt-3">
+      <a href="{% url 'menu:list' %}" class="gallery-filter{% if not active_category %} is-active{% endif %}">All</a>
+      {% for cat in categories %}
+      <a href="{% url 'menu:list' %}?category={{ cat.slug }}{% if active_diet %}&diet={{ active_diet }}{% endif %}" class="gallery-filter{% if active_category == cat.slug %} is-active{% endif %}">{{ cat.name }}</a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section section-menu-list pt-0">
+  <div class="container">
+    <p class="menu-count section-copy mb-3">{{ page_obj.paginator.count }} items available</p>
+    <div class="row g-3 g-md-4">
+      {% for food in foods %}
+      <div class="col-6 col-lg-4">
+        <article class="menu-card">
+          <a href="{% url 'menu:detail' food.slug %}" class="menu-card__media">
+            {% if food.image %}
+              <img src="{{ food.image.url }}" alt="{{ food.name }}" loading="lazy">
+            {% elif food.image_static %}
+              <img src="{% static food.image_static %}" alt="{{ food.name }}" loading="lazy">
+            {% else %}
+              <div class="menu-card__placeholder"></div>
+            {% endif %}
+            <span class="diet-badge diet-badge--{{ food.diet_type }}">{% if food.is_veg %}VEG{% elif food.diet_type == 'egg' %}EGG{% else %}NON-VEG{% endif %}</span>
+            {% if food.discount > 0 %}<span class="offer-pill">{{ food.discount|floatformat:0 }}% off</span>{% endif %}
+          </a>
+          <div class="menu-card__body">
+            <div class="menu-card__meta">
+              <span>{{ food.category.name }}</span>
+              {% if food.is_popular %}<span class="badge-soft">Popular</span>{% endif %}
+            </div>
+            <h2 class="menu-card__title"><a href="{% url 'menu:detail' food.slug %}">{{ food.name }}</a></h2>
+            <p class="menu-card__desc">{{ food.description|truncatechars:90 }}</p>
+            <div class="menu-card__footer">
+              <div class="menu-card__price">
+                {% if food.discount > 0 %}
+                  <span class="price-now">₹{{ food.discounted_price }}</span>
+                  <span class="price-was">₹{{ food.price }}</span>
+                {% else %}
+                  <span class="price-now">₹{{ food.price }}</span>
+                {% endif %}
+              </div>
+              <span class="menu-card__rating"><i class="bi bi-star-fill"></i> {{ food.rating }}</span>
+            </div>
+            <div class="mt-3 d-grid">
+              <a href="{% url 'menu:detail' food.slug %}" class="btn btn-brand btn-sm">Order / View</a>
+            </div>
+          </div>
+        </article>
+      </div>
+      {% empty %}
+      <div class="col-12">
+        <p class="section-copy">No dishes match your filters. Try clearing search or category.</p>
+      </div>
+      {% endfor %}
+    </div>
+
+    {% if page_obj.has_other_pages %}
+    <nav class="menu-pagination mt-4" aria-label="Menu pages">
+      <ul class="pagination justify-content-center">
+        {% if page_obj.has_previous %}
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if active_category %}&category={{ active_category }}{% endif %}{% if active_diet %}&diet={{ active_diet }}{% endif %}{% if search_q %}&q={{ search_q }}{% endif %}">Prev</a></li>
+        {% endif %}
+        <li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
+        {% if page_obj.has_next %}
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}{% if active_category %}&category={{ active_category }}{% endif %}{% if active_diet %}&diet={{ active_diet }}{% endif %}{% if search_q %}&q={{ search_q }}{% endif %}">Next</a></li>
+        {% endif %}
+      </ul>
+    </nav>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

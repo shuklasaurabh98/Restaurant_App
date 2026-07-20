@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ food.name }} — Menu — {{ SITE_NAME }}{% endblock %}
+
+{% block content %}
+<section class="page-hero page-hero--compact">
+  <div class="container">
+    <a href="{% url 'menu:list' %}" class="text-link mb-3 d-inline-block"><i class="bi bi-arrow-left"></i> Back to menu</a>
+    <div class="row g-4 align-items-start">
+      <div class="col-md-5">
+        <div class="menu-detail-media">
+          {% if food.image %}
+            <img src="{{ food.image.url }}" alt="{{ food.name }}">
+          {% elif food.image_static %}
+            <img src="{% static food.image_static %}" alt="{{ food.name }}">
+          {% else %}
+            <div class="menu-card__placeholder menu-card__placeholder--lg"></div>
+          {% endif %}
+          {% if food.discount > 0 %}<span class="offer-pill">{{ food.discount|floatformat:0 }}% off</span>{% endif %}
+        </div>
+      </div>
+      <div class="col-md-7">
+        <p class="section-eyebrow">{{ food.category.name }}</p>
+        <h1 class="section-title">{{ food.name }}</h1>
+        <p class="section-copy">{{ food.description }}</p>
+        <div class="d-flex flex-wrap gap-2 mb-3">
+          <span class="diet-badge diet-badge--{{ food.diet_type }}">{% if food.is_veg %}VEG{% elif food.diet_type == 'egg' %}EGG{% else %}NON-VEG{% endif %}</span>
+          <span class="badge-soft">{{ food.get_spicy_level_display }}</span>
+          <span class="badge-soft">{{ food.preparation_time }} min</span>
+          <span class="badge-soft"><i class="bi bi-star-fill"></i> {{ food.rating }} ({{ food.reviews_count }})</span>
+        </div>
+        <div class="menu-card__price mb-4">
+          {% if food.discount > 0 %}
+            <span class="price-now price-now--lg">₹{{ food.discounted_price }}</span>
+            <span class="price-was">₹{{ food.price }}</span>
+            <span class="badge-soft">{{ food.discount|floatformat:0 }}% off</span>
+          {% else %}
+            <span class="price-now price-now--lg">₹{{ food.price }}</span>
+          {% endif %}
+        </div>
+
+        <div class="order-actions">
+          <div class="mb-3" style="max-width:8rem;">
+            <label class="form-label" for="qty">Quantity</label>
+            <input type="number" id="qty" name="quantity" value="1" min="1" class="form-control" form="orderForms">
+          </div>
+          <div class="d-flex flex-wrap gap-2">
+            <form id="placeOrderForm" method="get" action="{% url 'orders:checkout_item' food.slug %}">
+              <input type="hidden" name="qty" id="placeQty" value="1">
+              <button type="submit" class="btn btn-brand btn-lg">Place Order</button>
+            </form>
+            {% if user.is_authenticated %}
+            <form method="post" action="{% url 'cart:add' food.slug %}">
+              {% csrf_token %}
+              <input type="hidden" name="quantity" id="cartQty" value="1">
+              <input type="hidden" name="next" value="{% url 'cart:detail' %}">
+              <button type="submit" class="btn btn-outline-brand btn-lg">Add to Cart</button>
+            </form>
+            <form method="post" action="{% url 'menu:toggle_wishlist' food.slug %}">
+              {% csrf_token %}
+              <input type="hidden" name="next" value="{{ request.path }}">
+              <button type="submit" class="btn btn-ghost btn-lg">{% if in_wishlist %}♥ Saved{% else %}♡ Wishlist{% endif %}</button>
+            </form>
+            {% else %}
+            <form method="post" action="{% url 'cart:add' food.slug %}">
+              {% csrf_token %}
+              <input type="hidden" name="quantity" id="cartQty" value="1">
+              <input type="hidden" name="next" value="{% url 'cart:detail' %}">
+              <button type="submit" class="btn btn-outline-brand btn-lg">Add to Cart</button>
+            </form>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4 mt-4">
+      <div class="col-lg-7">
+        <h2 class="h4 mb-3">Guest reviews</h2>
+        {% for review in reviews %}
+        <div class="order-summary-card mb-3">
+          <strong>{{ review.user.get_full_name|default:review.user.email }}</strong>
+          <span class="badge-soft ms-2">{{ review.rating }}★</span>
+          <p class="section-copy mb-0 mt-2">{{ review.comment }}</p>
+        </div>
+        {% empty %}
+        <p class="section-copy">No reviews yet — be the first.</p>
+        {% endfor %}
+      </div>
+      <div class="col-lg-5">
+        {% if user.is_authenticated %}
+        <div class="order-summary-card">
+          <h2 class="h5 mb-3">Leave a review</h2>
+          <form method="post" action="{% url 'menu:review' food.slug %}">
+            {% csrf_token %}
+            <div class="mb-3">
+              <label class="form-label">Rating (1–5)</label>
+              {{ review_form.rating }}
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Comment</label>
+              {{ review_form.comment }}
+            </div>
+            <button type="submit" class="btn btn-brand w-100">Submit review</button>
+          </form>
+        </div>
+        {% else %}
+        <p class="section-copy"><a href="{% url 'accounts:login' %}?next={{ request.path }}">Sign in</a> to leave a review.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    const qty = document.getElementById("qty");
+    const placeQty = document.getElementById("placeQty");
+    const cartQty = document.getElementById("cartQty");
+    if (!qty) return;
+    const sync = () => {
+      const v = Math.max(1, parseInt(qty.value || "1", 10));
+      qty.value = v;
+      if (placeQty) placeQty.value = v;
+      if (cartQty) cartQty.value = v;
+    };
+    qty.addEventListener("change", sync);
+    qty.addEventListener("input", sync);
+  })();
+</script>
+{% endblock %}

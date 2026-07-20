@@ -1,0 +1,239 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ SITE_NAME }} — {{ SITE_TAGLINE }}{% endblock %}
+
+{% block body_class %}page-home{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="hero__backdrop" aria-hidden="true"></div>
+  <div class="container hero__content">
+    <img
+      class="hero__logo animate-rise"
+      src="{% static 'images/brand/logo.png' %}"
+      alt="{{ SITE_NAME }}"
+      width="160"
+      height="160"
+    >
+    <h1 class="hero__brand animate-rise delay-1">{{ SITE_NAME }}</h1>
+    <p class="hero__lead animate-rise delay-2">{{ SITE_TAGLINE }}. Family recipes, warm hospitality, and flavours that feel like home.</p>
+    <div class="hero__actions animate-rise delay-3">
+      <a href="{% url 'orders:online' %}" class="btn btn-brand btn-lg">Order Now</a>
+      <a href="{% url 'bookings:book' %}" class="btn btn-outline-light btn-lg">Reserve a Table</a>
+    </div>
+  </div>
+  <div class="hero__scroll" aria-hidden="true"><span></span></div>
+</section>
+
+<section class="section section-intro">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <p class="section-eyebrow">Our story</p>
+        <h2 class="section-title">A family table in the heart of Pratapgarh</h2>
+        <p class="section-copy">From tandoor classics to wood-fired pizzas, every plate is made to share — heat, spice, comfort, and celebration.</p>
+        <a href="{% url 'home:about' %}" class="text-link">Discover our kitchen <i class="bi bi-arrow-right"></i></a>
+      </div>
+      <div class="col-lg-6">
+        <div class="intro-panel">
+          <div class="intro-panel__stat"><strong>12+</strong><span>Years of hospitality</span></div>
+          <div class="intro-panel__stat"><strong>{{ featured_foods|length }}+</strong><span>Signature favourites</span></div>
+          <div class="intro-panel__stat"><strong>4.8</strong><span>Guest rating</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% if home_offers %}
+<section class="section pt-0">
+  <div class="container">
+    <div class="section-head d-flex flex-wrap justify-content-between align-items-end gap-3">
+      <div>
+        <p class="section-eyebrow">Live offers</p>
+        <h2 class="section-title mb-0">Save on favourites</h2>
+      </div>
+      <a href="{% url 'home:offers' %}" class="text-link">All offers <i class="bi bi-arrow-right"></i></a>
+    </div>
+    <div class="row g-3 mt-1">
+      {% for food in home_offers %}
+      <div class="col-md-4">
+        <a href="{% url 'menu:detail' food.slug %}" class="offer-banner">
+          {% if food.image_static %}<img class="offer-banner__img" src="{% static food.image_static %}" alt="" loading="lazy">{% endif %}
+          <span class="offer-banner__shade" aria-hidden="true"></span>
+          <span class="offer-banner__pct">{{ food.discount|floatformat:0 }}% OFF</span>
+          <strong class="offer-banner__name">{{ food.name }}</strong>
+          <span class="offer-banner__price"><span class="price-now">₹{{ food.discounted_price }}</span><span class="price-was">₹{{ food.price }}</span></span>
+        </a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="section section-featured">
+  <div class="container">
+    <div class="section-head">
+      <p class="section-eyebrow">Tonight’s table</p>
+      <h2 class="section-title">Featured dishes</h2>
+      <p class="section-copy">From our live menu. <a href="{% url 'menu:list' %}">See the full menu</a>.</p>
+    </div>
+    <div class="row g-4">
+      {% for food in featured_foods %}
+      <div class="col-md-4">
+        <article class="dish-tile">
+          <a href="{% url 'menu:detail' food.slug %}" class="text-decoration-none text-reset">
+            {% if food.image %}
+            <div class="dish-tile__media dish-tile__media--photo"><img src="{{ food.image.url }}" alt="{{ food.name }}" loading="lazy"></div>
+            {% elif food.image_static %}
+            <div class="dish-tile__media dish-tile__media--photo"><img src="{% static food.image_static %}" alt="{{ food.name }}" loading="lazy"></div>
+            {% else %}
+            <div class="dish-tile__media" style="--dish-tone: #1f4d3a"></div>
+            {% endif %}
+            <div class="dish-tile__body">
+              <h3>{{ food.name }}{% if food.discount > 0 %} <span class="badge-soft">{{ food.discount|floatformat:0 }}% off</span>{% endif %}</h3>
+              <p>{{ food.description|truncatechars:90 }}</p>
+              <span class="dish-tile__price">₹{{ food.discounted_price }}</span>
+            </div>
+          </a>
+        </article>
+      </div>
+      {% empty %}
+      <div class="col-12"><p class="section-copy">Menu coming soon.</p></div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% if todays_special %}
+<section class="section section-special">
+  <div class="container special-banner">
+    <div>
+      <p class="section-eyebrow">Today’s special</p>
+      <h2 class="section-title">{{ todays_special.name }}</h2>
+      <p class="section-copy mb-0">
+        {{ todays_special.description|truncatechars:120 }}
+        {% if todays_special.discount > 0 %} · {{ todays_special.discount|floatformat:0 }}% off · ₹{{ todays_special.discounted_price }}{% endif %}
+      </p>
+    </div>
+    <a href="{% url 'orders:checkout_item' todays_special.slug %}" class="btn btn-brand">Order the special</a>
+  </div>
+</section>
+{% endif %}
+
+<section class="section section-gallery">
+  <div class="container">
+    <div class="section-head d-flex flex-wrap justify-content-between align-items-end gap-3">
+      <div>
+        <p class="section-eyebrow">Atmosphere</p>
+        <h2 class="section-title mb-0">Inside the dining room</h2>
+      </div>
+      <a href="{% url 'home:gallery' %}" class="text-link">View full gallery <i class="bi bi-arrow-right"></i></a>
+    </div>
+    <div class="gallery-strip">
+      {% for item in home_gallery %}
+      <a href="{% url 'home:gallery' %}?category=dining" class="gallery-strip__item gallery-strip__item--photo">
+        {% if item.src|slice:":4" == "http" or item.src|slice:":1" == "/" %}
+        <img src="{{ item.src }}" alt="{{ item.alt }}" loading="lazy">
+        {% else %}
+        <img src="{% static item.src %}" alt="{{ item.alt }}" loading="lazy">
+        {% endif %}
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section section-video">
+  <div class="container">
+    <div class="video-panel">
+      <div class="video-panel__copy">
+        <p class="section-eyebrow">From the pass</p>
+        <h2 class="section-title">The kitchen in motion</h2>
+        <p class="section-copy">Fire, spice, and plating — a glimpse of service at {{ SITE_NAME }}.</p>
+      </div>
+      <div class="video-panel__frame">
+        <iframe
+          src="https://www.youtube.com/embed/jNQXAC9IVRw?rel=0"
+          title="Kitchen ambience"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowfullscreen
+          loading="lazy"
+        ></iframe>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-testimonials">
+  <div class="container">
+    <div class="section-head d-flex flex-wrap justify-content-between align-items-end gap-3">
+      <div>
+        <p class="section-eyebrow">Guests</p>
+        <h2 class="section-title mb-0">What diners say</h2>
+      </div>
+      <a href="{% url 'home:reviews' %}" class="text-link">All reviews <i class="bi bi-arrow-right"></i></a>
+    </div>
+    <div class="row g-4">
+      {% for review in testimonials %}
+      <div class="col-md-4">
+        <blockquote class="quote">
+          <p>“{{ review.comment|truncatechars:140 }}”</p>
+          <footer>— {{ review.user.get_full_name|default:review.user.email }} · {{ review.food.name }} · {{ review.rating }}★</footer>
+        </blockquote>
+      </div>
+      {% empty %}
+      <div class="col-md-4"><blockquote class="quote"><p>“Every course felt intentional. The room is calm and service never rushes you.”</p><footer>— Ananya R.</footer></blockquote></div>
+      <div class="col-md-4"><blockquote class="quote"><p>“Best butter chicken in town. We booked again before we left the table.”</p><footer>— Kabir M.</footer></blockquote></div>
+      <div class="col-md-4"><blockquote class="quote"><p>“Warm, family hospitality with generous plates. Perfect for celebrations.”</p><footer>— Meera S.</footer></blockquote></div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section section-reserve">
+  <div class="container reserve-panel">
+    <div>
+      <p class="section-eyebrow">Reservations</p>
+      <h2 class="section-title">Book your evening</h2>
+      <p class="section-copy mb-0">Window seats, family tables, and weekend dinner slots.</p>
+    </div>
+    <a href="{% url 'bookings:book' %}" class="btn btn-outline-brand btn-lg">Reserve a table</a>
+  </div>
+</section>
+
+<section class="section section-newsletter">
+  <div class="container newsletter-panel">
+    <div>
+      <h2 class="section-title">Join the table</h2>
+      <p class="section-copy mb-0">Offers, tasting nights, and seasonal specials — in your inbox.</p>
+    </div>
+    <form class="newsletter-form" action="{% url 'home:newsletter' %}" method="post">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{% url 'home:index' %}">
+      <label class="visually-hidden" for="newsletterEmail">Email</label>
+      <input id="newsletterEmail" name="email" type="email" class="form-control" placeholder="you@email.com" required>
+      <button type="submit" class="btn btn-brand">Notify me</button>
+    </form>
+  </div>
+</section>
+
+<section class="section section-map">
+  <div class="container">
+    <div class="section-head">
+      <p class="section-eyebrow">Find us</p>
+      <h2 class="section-title">{{ SITE_ADDRESS }}</h2>
+    </div>
+    <div class="map-embed map-embed--live">
+      <iframe
+        title="Restaurant location map"
+        loading="lazy"
+        referrerpolicy="no-referrer-when-downgrade"
+        src="https://maps.google.com/maps?q={{ map_query }}&output=embed"
+      ></iframe>
+    </div>
+  </div>
+</section>
+{% endblock %}

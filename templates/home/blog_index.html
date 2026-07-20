@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}Blog — {{ SITE_NAME }}{% endblock %}
+
+{% block content %}
+<section class="page-hero page-hero--compact">
+  <div class="container">
+    <p class="section-eyebrow">Blog</p>
+    <h1 class="section-title">Updates, events, and ordering tips</h1>
+    <p class="section-copy">New posts added regularly for SEO and helpful restaurant info.</p>
+
+    <div class="row g-4 mt-4">
+      {% for post in posts %}
+      <div class="col-lg-4">
+        <div class="order-summary-card h-100">
+          <div class="section-copy small text-muted mb-2">{{ post.published }}</div>
+          <h2 class="h5 mb-2">{{ post.title }}</h2>
+          <p class="section-copy mb-3">{{ post.excerpt }}</p>
+          <a href="{% url 'home:blog_post' post.slug %}" class="btn btn-brand btn-sm w-100">Read more</a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}
+

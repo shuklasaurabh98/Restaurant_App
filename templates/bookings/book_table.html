@@ -1,0 +1,383 @@
+{% extends "base.html" %}
+
+{% block title %}Book a Table — {{ SITE_NAME }}{% endblock %}
+{% block meta_description %}Reserve a table at {{ SITE_NAME }}. Choose date, time slot, guests, and seating preference.{% endblock %}
+
+{% block content %}
+<section class="page-hero page-hero--compact">
+  <div class="container">
+    <div class="row g-4 align-items-start">
+      <div class="col-lg-5">
+        <p class="section-eyebrow">Reservations</p>
+        <h1 class="section-title">Book a table</h1>
+        <p class="section-copy">
+          Pick a date, choose a time slot, and tell us how many guests. We’ll confirm your booking shortly.
+        </p>
+        <ul class="footer-contact mb-4">
+          <li><i class="bi bi-clock"></i> {{ SITE_HOURS }}</li>
+          <li><i class="bi bi-telephone"></i> {{ SITE_PHONE }}</li>
+          <li><i class="bi bi-geo-alt"></i> {{ SITE_ADDRESS }}</li>
+        </ul>
+        {% if user.is_authenticated %}
+        <a href="{% url 'bookings:my_bookings' %}" class="text-link">View my bookings <i class="bi bi-arrow-right"></i></a>
+        {% endif %}
+      </div>
+      <div class="col-lg-7">
+        <div class="order-summary-card booking-form-card">
+          <form method="post" novalidate>
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+              <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+            {% endif %}
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label" for="{{ form.customer_name.id_for_label }}">{{ form.customer_name.label }}</label>
+                {{ form.customer_name }}
+                {% if form.customer_name.errors %}<div class="invalid-feedback d-block">{{ form.customer_name.errors }}</div>{% endif %}
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="{{ form.guests.id_for_label }}">{{ form.guests.label }}</label>
+                {{ form.guests }}
+                {% if form.guests.errors %}<div class="invalid-feedback d-block">{{ form.guests.errors }}</div>{% endif %}
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="{{ form.email.id_for_label }}">Email</label>
+                {{ form.email }}
+                {% if form.email.errors %}<div class="invalid-feedback d-block">{{ form.email.errors }}</div>{% endif %}
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="{{ form.phone.id_for_label }}">Phone</label>
+                {{ form.phone }}
+                {% if form.phone.errors %}<div class="invalid-feedback d-block">{{ form.phone.errors }}</div>{% endif %}
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="{{ form.booking_date.id_for_label }}">{{ form.booking_date.label }}</label>
+                <div class="date-picker-wrap">
+                  {{ form.booking_date }}
+                  <button type="button" class="date-picker-btn" id="openBookingCalendar" aria-label="Open calendar">
+                    <i class="bi bi-calendar3"></i>
+                  </button>
+                </div>
+                <div class="form-text">Type numbers only — slashes appear automatically (<strong>dd/mm/yyyy</strong>). Or use the calendar icon.</div>
+                {% if form.booking_date.errors %}<div class="invalid-feedback d-block">{{ form.booking_date.errors }}</div>{% endif %}
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="{{ form.booking_time.id_for_label }}">{{ form.booking_time.label }}</label>
+                {{ form.booking_time }}
+                {% if form.booking_time.errors %}<div class="invalid-feedback d-block">{{ form.booking_time.errors }}</div>{% endif %}
+                <div class="form-text">Slots show remaining tables for the date you pick (max 4 per slot).</div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="{{ form.table_type.id_for_label }}">{{ form.table_type.label }}</label>
+                {{ form.table_type }}
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="{{ form.occasion.id_for_label }}">{{ form.occasion.label }}</label>
+                {{ form.occasion }}
+              </div>
+              <div class="col-12">
+                <label class="form-label" for="{{ form.special_request.id_for_label }}">{{ form.special_request.label }}</label>
+                {{ form.special_request }}
+              </div>
+            </div>
+            <button type="submit" class="btn btn-brand btn-lg w-100 mt-4">Request Table Booking</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.css">
+<style>
+  .date-picker-wrap {
+    position: relative;
+  }
+  .date-picker-wrap .form-control,
+  .date-picker-wrap .form-control.input,
+  .date-picker-wrap .date-picker-alt {
+    padding-right: 3rem;
+  }
+  /* Make dd/mm/yyyy placeholder clearly visible in light + dark mode */
+  .date-picker-wrap .date-picker-alt::placeholder,
+  .date-picker-wrap input::placeholder {
+    color: #c9b896 !important;
+    opacity: 1 !important;
+    font-weight: 500;
+  }
+  html[data-theme="light"] .date-picker-wrap .date-picker-alt::placeholder,
+  html[data-theme="light"] .date-picker-wrap input::placeholder {
+    color: #6b5a3a !important;
+  }
+  .date-picker-btn {
+    position: absolute;
+    right: 0.35rem;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 2.4rem;
+    height: 2.4rem;
+    border: none;
+    border-radius: 0.7rem;
+    background: transparent;
+    color: var(--accent);
+    display: inline-grid;
+    place-items: center;
+    z-index: 3;
+    cursor: pointer;
+  }
+  .date-picker-btn:hover {
+    color: var(--brand);
+  }
+  .flatpickr-calendar {
+    font-family: Outfit, system-ui, sans-serif;
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.25);
+    border: 1px solid rgba(196, 163, 90, 0.35);
+  }
+  .flatpickr-day.selected,
+  .flatpickr-day.startRange,
+  .flatpickr-day.endRange {
+    background: #0f3d32;
+    border-color: #0f3d32;
+  }
+  .flatpickr-day.today {
+    border-color: #c4a35a;
+  }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.js"></script>
+<script>
+  (function () {
+    const input = document.getElementById("{{ form.booking_date.id_for_label }}");
+    const openBtn = document.getElementById("openBookingCalendar");
+    if (!input || typeof flatpickr === "undefined") return;
+
+    const minDate = input.getAttribute("data-min-date") || "today";
+
+    function digitsOnly(value) {
+      return String(value || "").replace(/\D/g, "").slice(0, 8);
+    }
+
+    // Soft: no trailing slash (used while deleting) — "12", "12/0", "12/03"
+    function softFormat(digits) {
+      const d = digits.slice(0, 2);
+      const m = digits.slice(2, 4);
+      const y = digits.slice(4, 8);
+      if (!digits.length) return "";
+      if (digits.length <= 2) return d;
+      if (digits.length <= 4) return d + "/" + m;
+      return d + "/" + m + "/" + y;
+    }
+
+    // Hard: trailing slash after day/month while typing — "12/", "12/03/"
+    function hardFormat(digits) {
+      const d = digits.slice(0, 2);
+      const m = digits.slice(2, 4);
+      const y = digits.slice(4, 8);
+      if (!digits.length) return "";
+      if (digits.length < 2) return d;
+      if (digits.length === 2) return d + "/";
+      if (digits.length < 4) return d + "/" + m;
+      if (digits.length === 4) return d + "/" + m + "/";
+      return d + "/" + m + "/" + y;
+    }
+
+    function setMaskedValue(el, digits, growing) {
+      const formatted = growing ? hardFormat(digits) : softFormat(digits);
+      el.value = formatted;
+      try {
+        const pos = formatted.length;
+        el.setSelectionRange(pos, pos);
+      } catch (_e) {}
+      return formatted;
+    }
+
+    function syncPickerFromDigits(instance, digits) {
+      if (digits.length !== 8) return;
+      const display = softFormat(digits);
+      const parsed = instance.parseDate(display, "d/m/Y");
+      if (parsed) {
+        instance.setDate(parsed, true);
+        instance.altInput.value = hardFormat(digits);
+      }
+    }
+
+    const picker = flatpickr(input, {
+      dateFormat: "Y-m-d",
+      altInput: true,
+      altFormat: "d/m/Y",
+      allowInput: true,
+      minDate: minDate,
+      disableMobile: true,
+      clickOpens: false,
+      allowInvalidPreload: false,
+      altInputClass: "form-control date-picker-alt",
+      parseDate: function (datestr) {
+        const m = String(datestr).trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+        if (!m) return undefined;
+        const d = parseInt(m[1], 10);
+        const mo = parseInt(m[2], 10) - 1;
+        const y = parseInt(m[3], 10);
+        const dt = new Date(y, mo, d);
+        if (dt.getFullYear() !== y || dt.getMonth() !== mo || dt.getDate() !== d) {
+          return undefined;
+        }
+        return dt;
+      },
+      onReady: function (_selected, _dateStr, instance) {
+        if (!instance.altInput) return;
+        const alt = instance.altInput;
+        let lastDigits = digitsOnly(alt.value);
+
+        alt.setAttribute("placeholder", "dd/mm/yyyy");
+        alt.setAttribute("inputmode", "numeric");
+        alt.setAttribute("autocomplete", "off");
+        alt.setAttribute("maxlength", "10");
+        alt.setAttribute("aria-label", "Booking date dd/mm/yyyy");
+
+        alt.addEventListener("mousedown", function (e) {
+          e.stopPropagation();
+        });
+        alt.addEventListener("focus", function () {
+          instance.close();
+        });
+
+        // Count how many digits sit before a caret index in the masked string
+        function digitIndexAt(value, caret) {
+          let count = 0;
+          for (let i = 0; i < Math.min(caret, value.length); i++) {
+            if (/\d/.test(value[i])) count++;
+          }
+          return count;
+        }
+
+        function caretAfterDigitCount(formatted, digitCount) {
+          if (digitCount <= 0) return 0;
+          let seen = 0;
+          for (let i = 0; i < formatted.length; i++) {
+            if (/\d/.test(formatted[i])) {
+              seen++;
+              if (seen === digitCount) return i + 1;
+            }
+          }
+          return formatted.length;
+        }
+
+        function clearDateKeepDisplay(display, caret) {
+          // Clear selected date without wiping the visible mask
+          instance.clear(false);
+          alt.value = display;
+          lastDigits = digitsOnly(display);
+          try {
+            alt.setSelectionRange(caret, caret);
+          } catch (_err) {}
+        }
+
+        alt.addEventListener("keydown", function (e) {
+          if (e.key === "ArrowDown") e.preventDefault();
+          if (e.key === "/" || e.key === "-" || e.key === ".") e.preventDefault();
+
+          // Backspace/Delete: remove exactly ONE digit per keypress
+          if (e.key === "Backspace" || e.key === "Delete") {
+            e.preventDefault();
+            e.stopPropagation();
+
+            const value = alt.value;
+            let start = alt.selectionStart ?? value.length;
+            let end = alt.selectionEnd ?? value.length;
+            let digits = digitsOnly(value);
+            if (!digits.length) return;
+
+            let removeAt;
+            if (start !== end) {
+              // If text is selected, still delete only one digit (the first in selection)
+              removeAt = digitIndexAt(value, start);
+            } else if (e.key === "Backspace") {
+              let caret = start;
+              // Skip slash so Backspace after "02/" deletes "2"
+              while (caret > 0 && value[caret - 1] === "/") caret -= 1;
+              removeAt = digitIndexAt(value, caret) - 1;
+            } else {
+              let caret = start;
+              while (caret < value.length && value[caret] === "/") caret += 1;
+              removeAt = digitIndexAt(value, caret);
+            }
+
+            if (removeAt < 0 || removeAt >= digits.length) return;
+
+            digits = digits.slice(0, removeAt) + digits.slice(removeAt + 1);
+            lastDigits = digits;
+            const formatted = softFormat(digits);
+            alt.value = formatted;
+
+            const caretPos = caretAfterDigitCount(formatted, removeAt);
+            try {
+              alt.setSelectionRange(caretPos, caretPos);
+            } catch (_err) {}
+
+            if (!digits.length) {
+              instance.clear(false);
+            } else if (digits.length === 8) {
+              syncPickerFromDigits(instance, digits);
+            } else {
+              clearDateKeepDisplay(formatted, caretPos);
+            }
+          }
+        });
+
+        alt.addEventListener("input", function () {
+          const digits = digitsOnly(alt.value);
+          // Skip if keydown already handled this state
+          if (digits === lastDigits) {
+            const soft = softFormat(digits);
+            const hard = hardFormat(digits);
+            if (alt.value === soft || alt.value === hard) return;
+          }
+          const growing = digits.length > lastDigits.length;
+          lastDigits = digits;
+          setMaskedValue(alt, digits, growing);
+          if (digits.length === 8) syncPickerFromDigits(instance, digits);
+        });
+
+        alt.addEventListener("blur", function () {
+          const digits = digitsOnly(alt.value);
+          lastDigits = digits;
+          setMaskedValue(alt, digits, false);
+          if (digits.length === 8) {
+            const parsed = instance.parseDate(softFormat(digits), "d/m/Y");
+            if (parsed) {
+              instance.setDate(parsed, true);
+              alt.value = hardFormat(digits);
+            } else {
+              alt.value = "";
+              lastDigits = "";
+              instance.clear(true);
+            }
+          } else if (digits.length > 0) {
+            // Incomplete date on blur — keep soft format so user can edit
+            alt.value = softFormat(digits);
+          }
+        });
+
+        alt.addEventListener("paste", function (e) {
+          e.preventDefault();
+          const text = (e.clipboardData || window.clipboardData).getData("text");
+          const digits = digitsOnly(text);
+          lastDigits = digits;
+          setMaskedValue(alt, digits, true);
+          syncPickerFromDigits(instance, digits);
+        });
+      },
+    });
+
+    openBtn?.addEventListener("click", function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      picker.open();
+    });
+  })();
+</script>
+{% endblock %}

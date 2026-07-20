@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}Delete address — {{ SITE_NAME }}{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+  <div class="container">
+    <div class="auth-card">
+      <h1 class="section-title">Delete address</h1>
+      <p class="section-copy">
+        Are you sure you want to delete this saved address?
+        <br>
+        <strong>{{ object.full_name }}</strong>
+        ({{ object.get_label_display }})
+      </p>
+
+      <form method="post">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-outline-danger w-100">Delete</button>
+      </form>
+
+      <p class="auth-alt mt-3 mb-0"><a href="{% url 'accounts:profile' %}">Cancel</a></p>
+    </div>
+  </div>
+</section>
+{% endblock %}
+

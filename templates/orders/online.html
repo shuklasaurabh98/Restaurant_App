@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Order Online — {{ SITE_NAME }}{% endblock %}
+{% block meta_description %}Order food online from {{ SITE_NAME }} — special offers, combos, and popular dishes delivered to your door.{% endblock %}
+
+{% block content %}
+<section class="order-hero">
+  <div class="order-hero__glow" aria-hidden="true"></div>
+  <div class="container order-hero__inner">
+    <div class="order-hero__copy">
+      <p class="section-eyebrow">Order online</p>
+      <h1 class="section-title">Cravings, delivered fast</h1>
+      <p class="section-copy">
+        Pick from today’s specials, stack your cart, and checkout in minutes —
+        cash on delivery or Razorpay online payment.
+      </p>
+      <div class="order-hero__actions">
+        <a href="{% url 'menu:list' %}" class="btn btn-brand btn-lg">Browse full menu</a>
+        <a href="{% url 'home:offers' %}" class="btn btn-outline-brand btn-lg">View all offers</a>
+      </div>
+    </div>
+    {% if hero_offers %}
+    <div class="order-hero__deals">
+      {% for food in hero_offers %}
+      <a href="{% url 'menu:detail' food.slug %}" class="order-deal-card">
+        <span class="order-deal-card__pct">{{ food.discount|floatformat:0 }}% OFF</span>
+        <strong>{{ food.name }}</strong>
+        <span class="order-deal-card__meta">{{ food.category.name }}</span>
+        <span class="order-deal-card__price">
+          <span class="price-now">₹{{ food.discounted_price }}</span>
+          <span class="price-was">₹{{ food.price }}</span>
+        </span>
+      </a>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section pt-4">
+  <div class="container">
+    <div class="order-promo-row">
+      {% for promo in promos %}
+      <div class="order-promo">
+        <i class="bi {{ promo.icon }}" aria-hidden="true"></i>
+        <div>
+          <strong>{{ promo.title }}</strong>
+          <span>{{ promo.blurb }}</span>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section section-menu-list pt-0">
+  <div class="container">
+    <div class="section-head d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
+      <div>
+        <p class="section-eyebrow">Special offers</p>
+        <h2 class="section-title mb-0">Order &amp; save</h2>
+      </div>
+      <a href="{% url 'home:offers' %}" class="text-link">See all {{ offer_count }} offers <i class="bi bi-arrow-right"></i></a>
+    </div>
+
+    <div class="row g-3 g-md-4">
+      {% for food in special_offers %}
+      <div class="col-6 col-lg-4">
+        <article class="menu-card">
+          <a href="{% url 'menu:detail' food.slug %}" class="menu-card__media">
+            {% if food.image %}
+              <img src="{{ food.image.url }}" alt="{{ food.name }}" loading="lazy">
+            {% elif food.image_static %}
+              <img src="{% static food.image_static %}" alt="{{ food.name }}" loading="lazy">
+            {% else %}
+              <div class="menu-card__placeholder"></div>
+            {% endif %}
+            <span class="diet-badge diet-badge--{{ food.diet_type }}">{% if food.is_veg %}VEG{% elif food.diet_type == 'egg' %}EGG{% else %}NON-VEG{% endif %}</span>
+            <span class="offer-pill">{{ food.discount|floatformat:0 }}% off</span>
+          </a>
+          <div class="menu-card__body">
+            <div class="menu-card__meta">
+              <span>{{ food.category.name }}</span>
+              {% if food.is_popular %}<span class="badge-soft">Popular</span>{% endif %}
+            </div>
+            <h2 class="menu-card__title"><a href="{% url 'menu:detail' food.slug %}">{{ food.name }}</a></h2>
+            <p class="menu-card__desc">{{ food.description|truncatechars:80 }}</p>
+            <div class="menu-card__footer">
+              <div class="menu-card__price">
+                <span class="price-now">₹{{ food.discounted_price }}</span>
+                <span class="price-was">₹{{ food.price }}</span>
+              </div>
+              <span class="menu-card__rating"><i class="bi bi-star-fill"></i> {{ food.rating }}</span>
+            </div>
+            <div class="mt-3 d-grid">
+              <a href="{% url 'orders:checkout_item' food.slug %}" class="btn btn-brand btn-sm">Order now</a>
+            </div>
+          </div>
+        </article>
+      </div>
+      {% empty %}
+      <div class="col-12">
+        <p class="section-copy">No specials right now. <a href="{% url 'menu:list' %}">Browse the full menu</a>.</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% if popular_foods %}
+<section class="section pt-0">
+  <div class="container">
+    <div class="section-head mb-3">
+      <p class="section-eyebrow">Guest favourites</p>
+      <h2 class="section-title mb-0">Popular to order</h2>
+    </div>
+    <div class="order-popular-strip">
+      {% for food in popular_foods %}
+      <a href="{% url 'menu:detail' food.slug %}" class="order-popular-chip">
+        {% if food.image_static %}
+        <img src="{% static food.image_static %}" alt="" loading="lazy">
+        {% elif food.image %}
+        <img src="{{ food.image.url }}" alt="" loading="lazy">
+        {% endif %}
+        <span>
+          <strong>{{ food.name }}</strong>
+          {% if food.discount > 0 %}
+          <em>₹{{ food.discounted_price }}</em>
+          {% else %}
+          <em>₹{{ food.price }}</em>
+          {% endif %}
+        </span>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="section pt-0 pb-5">
+  <div class="container">
+    <div class="order-cta-panel">
+      <div>
+        <p class="section-eyebrow mb-2">Ready to eat?</p>
+        <h2 class="section-title mb-2">Build your order</h2>
+        <p class="section-copy mb-0">Explore the full menu or jump back to active discounts anytime.</p>
+      </div>
+      <div class="order-cta-panel__actions">
+        <a href="{% url 'menu:list' %}" class="btn btn-brand">Full menu</a>
+        <a href="{% url 'cart:detail' %}" class="btn btn-outline-brand">View cart</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

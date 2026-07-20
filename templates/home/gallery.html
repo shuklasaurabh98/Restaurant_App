@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Gallery — {{ SITE_NAME }}{% endblock %}
+{% block meta_description %}Dining room and signature dish photography from {{ SITE_NAME }}.{% endblock %}
+
+{% block content %}
+<section class="page-hero page-hero--compact">
+  <div class="container">
+    <p class="section-eyebrow">Gallery</p>
+    <h1 class="section-title">Dining room &amp; dishes</h1>
+    <p class="section-copy">A look inside our space and the plates we serve.</p>
+    <div class="gallery-filters">
+      <a href="{% url 'home:gallery' %}" class="gallery-filter{% if active_category == 'all' %} is-active{% endif %}">All</a>
+      <a href="{% url 'home:gallery' %}?category=dining" class="gallery-filter{% if active_category == 'dining' %} is-active{% endif %}">Dining room</a>
+      <a href="{% url 'home:gallery' %}?category=dishes" class="gallery-filter{% if active_category == 'dishes' %} is-active{% endif %}">Dishes</a>
+    </div>
+  </div>
+</section>
+
+<section class="section section-gallery-page pt-0">
+  <div class="container">
+    <div class="row g-3 g-md-4 gallery-row">
+      {% for item in gallery_images %}
+      <div class="col-6 col-lg-4">
+        <figure class="gallery-card">
+          {% if item.is_media %}
+          <img
+            src="{{ item.src }}"
+            alt="{{ item.alt }}"
+            loading="lazy"
+            width="600"
+            height="400"
+          >
+          {% else %}
+          <img
+            src="{% static item.src %}"
+            alt="{{ item.alt }}"
+            loading="lazy"
+            width="600"
+            height="400"
+          >
+          {% endif %}
+          <figcaption>
+            <span class="gallery-card__tag">{{ item.category }}</span>
+            <strong>{{ item.title }}</strong>
+          </figcaption>
+        </figure>
+      </div>
+      {% empty %}
+      <div class="col-12">
+        <p class="section-copy mb-0">No images in this category yet.</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

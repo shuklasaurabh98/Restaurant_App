@@ -1,0 +1,149 @@
+{% load static i18n %}
+<header class="site-header">
+  <nav class="navbar navbar-expand-xl site-nav">
+    <div class="container-fluid site-nav__inner">
+
+      {# —— Brand (left) —— #}
+      <a class="navbar-brand brand-mark site-nav__brand" href="{% url 'home:index' %}" title="{{ SITE_NAME }}" aria-label="{{ SITE_NAME }}">
+        <img class="brand-mark__logo" src="{% static 'images/brand/logo.png' %}" alt="" width="44" height="44">
+        <span class="brand-mark__text" aria-hidden="true">Shukla's Family Restaurant</span>
+      </a>
+
+      {# —— Desktop: center main links —— #}
+      <ul class="navbar-nav site-nav__links site-nav__links--center d-none d-xl-flex">
+        <li class="nav-item"><a class="nav-link" href="{% url 'home:index' %}">Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'home:about' %}">About</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'menu:list' %}">Menu</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'home:offers' %}">Offers</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'home:gallery' %}">Gallery</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'home:reviews' %}">Reviews</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'home:blog' %}">Blog</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'bookings:book' %}">Book Table</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'orders:online' %}">Order</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'contact:contact' %}">Contact</a></li>
+      </ul>
+
+      {# —— Desktop: right account + utilities —— #}
+      <div class="site-nav__end d-none d-xl-flex">
+        <div class="nav-auth">
+          {% if user.is_authenticated %}
+            <a class="nav-auth__link" href="{% url 'orders:list' %}">Orders</a>
+            <a class="nav-auth__link" href="{% url 'menu:wishlist' %}">Wishlist</a>
+            {% if user.is_staff %}
+            <a class="nav-auth__link" href="{% url 'staff:kitchen' %}">Kitchen</a>
+            {% endif %}
+            <a class="nav-auth__link" href="{% url 'accounts:profile' %}">Profile</a>
+            <form method="post" action="{% url 'accounts:logout' %}" class="nav-auth__form">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-outline-brand btn-sm nav-auth__logout">Logout</button>
+            </form>
+          {% else %}
+            <a class="nav-auth__link" href="{% url 'accounts:login' %}">Login</a>
+            <a class="btn btn-brand btn-sm" href="{% url 'accounts:register' %}">Register</a>
+          {% endif %}
+        </div>
+
+        <div class="site-nav__utilities">
+          <div class="nav-language">
+            <form method="post" action="{% url 'set_language' %}" class="nav-language__form">
+              {% csrf_token %}
+              {% get_current_language as CURRENT_LANG %}
+              <select name="language" class="form-select form-select-sm nav-language__select" onchange="this.form.submit()" aria-label="Language switcher">
+                <option value="en" {% if CURRENT_LANG|slice:":2" == "en" %}selected{% endif %}>EN</option>
+                <option value="hi" {% if CURRENT_LANG|slice:":2" == "hi" %}selected{% endif %}>HI</option>
+              </select>
+              <input type="hidden" name="next" value="{{ request.path }}">
+            </form>
+          </div>
+
+          <div class="site-nav__tools">
+            {% if user.is_authenticated %}
+            <a class="nav-icon-btn" href="{% url 'notifications:list' %}" aria-label="Notifications">
+              <i class="bi bi-bell"></i>
+              {% if unread_notifications %}<span class="nav-badge">{{ unread_notifications }}</span>{% endif %}
+            </a>
+            <a class="nav-icon-btn" href="{% url 'cart:detail' %}" aria-label="Cart">
+              <i class="bi bi-bag"></i>
+              {% if cart_count %}<span class="nav-badge">{{ cart_count }}</span>{% endif %}
+            </a>
+            {% endif %}
+            <button type="button" class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">
+              <i class="bi bi-moon-stars" data-icon-dark></i>
+              <i class="bi bi-sun d-none" data-icon-light></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {# —— Mobile tools + hamburger —— #}
+      <div class="site-nav__mobile-tools d-xl-none">
+        {% if user.is_authenticated %}
+        <a class="nav-icon-btn" href="{% url 'notifications:list' %}" aria-label="Notifications">
+          <i class="bi bi-bell"></i>
+          {% if unread_notifications %}<span class="nav-badge">{{ unread_notifications }}</span>{% endif %}
+        </a>
+        <a class="nav-icon-btn" href="{% url 'cart:detail' %}" aria-label="Cart">
+          <i class="bi bi-bag"></i>
+          {% if cart_count %}<span class="nav-badge">{{ cart_count }}</span>{% endif %}
+        </a>
+        {% endif %}
+        <button type="button" class="theme-toggle" id="themeToggleMobile" aria-label="Toggle dark mode">
+          <i class="bi bi-moon-stars" data-icon-dark></i>
+          <i class="bi bi-sun d-none" data-icon-light></i>
+        </button>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#primaryNav" aria-controls="primaryNav" aria-expanded="false" aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+      </div>
+
+      {# —— Mobile menu (collapsed) —— #}
+      <div class="collapse navbar-collapse site-nav__collapse d-xl-none" id="primaryNav">
+        <ul class="navbar-nav site-nav__links">
+          <li class="nav-item"><a class="nav-link" href="{% url 'home:index' %}">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'home:about' %}">About</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'menu:list' %}">Menu</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'home:offers' %}">Offers</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'home:gallery' %}">Gallery</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'home:reviews' %}">Reviews</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'home:blog' %}">Blog</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'bookings:book' %}">Book Table</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'orders:online' %}">Order</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'contact:contact' %}">Contact</a></li>
+        </ul>
+
+        <div class="site-nav__end site-nav__end--mobile">
+          <div class="nav-auth">
+            {% if user.is_authenticated %}
+              <a class="nav-auth__link" href="{% url 'orders:list' %}">Orders</a>
+              <a class="nav-auth__link" href="{% url 'menu:wishlist' %}">Wishlist</a>
+              {% if user.is_staff %}
+              <a class="nav-auth__link" href="{% url 'staff:kitchen' %}">Kitchen</a>
+              {% endif %}
+              <a class="nav-auth__link" href="{% url 'accounts:profile' %}">Profile</a>
+              <form method="post" action="{% url 'accounts:logout' %}" class="nav-auth__form">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-brand btn-sm nav-auth__logout">Logout</button>
+              </form>
+            {% else %}
+              <a class="nav-auth__link" href="{% url 'accounts:login' %}">Login</a>
+              <a class="btn btn-brand btn-sm" href="{% url 'accounts:register' %}">Register</a>
+            {% endif %}
+          </div>
+
+          <div class="nav-language">
+            <form method="post" action="{% url 'set_language' %}" class="nav-language__form">
+              {% csrf_token %}
+              {% get_current_language as CURRENT_LANG %}
+              <select name="language" class="form-select form-select-sm nav-language__select" onchange="this.form.submit()" aria-label="Language switcher">
+                <option value="en" {% if CURRENT_LANG|slice:":2" == "en" %}selected{% endif %}>EN</option>
+                <option value="hi" {% if CURRENT_LANG|slice:":2" == "hi" %}selected{% endif %}>HI</option>
+              </select>
+              <input type="hidden" name="next" value="{{ request.path }}">
+            </form>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </nav>
+</header>

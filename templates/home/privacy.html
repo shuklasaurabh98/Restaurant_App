@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block title %}Privacy Policy — {{ SITE_NAME }}{% endblock %}
+
+{% block content %}
+<section class="page-hero page-hero--compact">
+  <div class="container narrow">
+    <h1 class="section-title">Privacy Policy</h1>
+    <p class="section-copy">We collect account details, order history, and booking preferences to operate the restaurant platform. Data is stored securely and never sold. You may request access or deletion of your personal data by emailing {{ SITE_EMAIL }}.</p>
+    <p class="section-copy mb-0">Authentication may use third-party providers (such as Google) when enabled. Payment data is processed by PCI-compliant gateways in later phases.</p>
+  </div>
+</section>
+{% endblock %}

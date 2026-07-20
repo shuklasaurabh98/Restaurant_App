@@ -1,0 +1,240 @@
+{% extends "base.html" %}
+
+{% block title %}Kitchen dashboard — {{ SITE_NAME }}{% endblock %}
+
+{% block content %}
+<section class="page-hero page-hero--compact">
+  <div class="container">
+    <p class="section-eyebrow">Staff</p>
+    <h1 class="section-title">Kitchen &amp; bookings</h1>
+    <div class="row g-3 mb-4">
+      <div class="col-md-4"><div class="order-summary-card"><strong>{{ stats.preparing }}</strong><div class="section-copy mb-0">Preparing</div></div></div>
+      <div class="col-md-4"><div class="order-summary-card"><strong>{{ stats.out }}</strong><div class="section-copy mb-0">Out for delivery</div></div></div>
+      <div class="col-md-4"><div class="order-summary-card"><strong>{{ stats.pending_bookings }}</strong><div class="section-copy mb-0">Pending bookings</div></div></div>
+    </div>
+
+    <h2 class="h4 mb-3">Analytics</h2>
+    <div class="row g-3 mb-4">
+      <div class="col-md-3">
+        <div class="order-summary-card h-100">
+          <strong>₹{{ analytics.revenue_today }}</strong>
+          <div class="section-copy mb-0">Revenue today</div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="order-summary-card h-100">
+          <strong>{{ analytics.orders_today }}</strong>
+          <div class="section-copy mb-0">Orders today</div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="order-summary-card h-100">
+          <strong>{{ analytics.bookings_next_7d }}</strong>
+          <div class="section-copy mb-0">Bookings (7d)</div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="order-summary-card h-100">
+          <strong>{{ analytics.orders_next_7d }}</strong>
+          <div class="section-copy mb-0">Orders (7d)</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+      <div class="col-lg-6">
+        <div class="order-summary-card">
+          <h3 class="h5 mb-3">Top dishes (7d)</h3>
+          {% if analytics.popular_dishes %}
+          <ul class="list-unstyled mb-0">
+            {% for dish in analytics.popular_dishes %}
+            <li class="py-2 border-bottom border-secondary-subtle d-flex justify-content-between gap-2">
+              <span>{{ dish.food_name }}</span>
+              <strong>{{ dish.quantity_sum }}</strong>
+            </li>
+            {% endfor %}
+          </ul>
+          {% else %}
+          <p class="section-copy mb-0">No order items yet for this week.</p>
+          {% endif %}
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="order-summary-card">
+          <h3 class="h5 mb-3">Peak hours (today)</h3>
+          {% if analytics.peak_hours %}
+          <ul class="list-unstyled mb-0">
+            {% for p in analytics.peak_hours %}
+            <li class="py-2 border-bottom border-secondary-subtle d-flex justify-content-between gap-2">
+              <span>{{ p.hour }}:00</span>
+              <strong>{{ p.order_count }}</strong>
+            </li>
+            {% endfor %}
+          </ul>
+          {% else %}
+          <p class="section-copy mb-0">No orders today yet.</p>
+          {% endif %}
+          <p class="section-copy small mb-0 mt-3">
+            Booking-to-orders (7d): {{ analytics.booking_to_orders_pct }}%
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <h2 class="h4 mb-3">Kitchen board</h2>
+    <div class="row g-3 mb-5">
+      <div class="col-lg-4">
+        <h3 class="h5 mb-2">Preparing</h3>
+        {% for order in orders_preparing %}
+        <div class="order-summary-card mb-3">
+          <div class="d-flex flex-wrap justify-content-between gap-2">
+            <div>
+              <strong>{{ order.order_number }}</strong>
+              <div class="section-copy mb-0">
+                {{ order.customer_name }} · {{ order.get_fulfillment_type_display }} · {{ order.get_status_display }}
+                {% if order.estimated_ready_at %} · ETA {{ order.estimated_ready_at|time:"g:i A" }}{% endif %}
+              </div>
+              <ul class="mb-0 mt-2">
+                {% for item in order.items.all %}<li>{{ item.quantity }}× {{ item.food_name }}</li>{% endfor %}
+              </ul>
+            </div>
+            <form method="post" action="{% url 'staff:order_status' order.order_number %}" class="d-flex flex-wrap gap-2 align-items-start">
+              {% csrf_token %}
+              <button class="btn btn-sm btn-outline-brand" name="status" value="preparing" type="submit">Preparing</button>
+              <button class="btn btn-sm btn-outline-brand" name="status" value="out_for_delivery" type="submit">Out</button>
+              <button class="btn btn-sm btn-brand" name="status" value="delivered" type="submit">Done</button>
+            </form>
+          </div>
+        </div>
+        {% empty %}
+        <p class="section-copy">None.</p>
+        {% endfor %}
+      </div>
+
+      <div class="col-lg-4">
+        <h3 class="h5 mb-2">Out for delivery</h3>
+        {% for order in orders_out_for_delivery %}
+        <div class="order-summary-card mb-3">
+          <div class="d-flex flex-wrap justify-content-between gap-2">
+            <div>
+              <strong>{{ order.order_number }}</strong>
+              <div class="section-copy mb-0">
+                {{ order.customer_name }} · {{ order.get_fulfillment_type_display }} · {{ order.get_status_display }}
+                {% if order.estimated_ready_at %} · ETA {{ order.estimated_ready_at|time:"g:i A" }}{% endif %}
+              </div>
+              <ul class="mb-0 mt-2">
+                {% for item in order.items.all %}<li>{{ item.quantity }}× {{ item.food_name }}</li>{% endfor %}
+              </ul>
+            </div>
+            <form method="post" action="{% url 'staff:order_status' order.order_number %}" class="d-flex flex-wrap gap-2 align-items-start">
+              {% csrf_token %}
+              <button class="btn btn-sm btn-outline-brand" name="status" value="preparing" type="submit">Preparing</button>
+              <button class="btn btn-sm btn-outline-brand" name="status" value="out_for_delivery" type="submit">Out</button>
+              <button class="btn btn-sm btn-brand" name="status" value="delivered" type="submit">Done</button>
+            </form>
+          </div>
+        </div>
+        {% empty %}
+        <p class="section-copy">None.</p>
+        {% endfor %}
+      </div>
+
+      <div class="col-lg-4">
+        <h3 class="h5 mb-2">Other statuses</h3>
+        {% for order in orders_other %}
+        <div class="order-summary-card mb-3">
+          <div class="d-flex flex-wrap justify-content-between gap-2">
+            <div>
+              <strong>{{ order.order_number }}</strong>
+              <div class="section-copy mb-0">
+                {{ order.customer_name }} · {{ order.get_fulfillment_type_display }} · {{ order.get_status_display }}
+                {% if order.estimated_ready_at %} · ETA {{ order.estimated_ready_at|time:"g:i A" }}{% endif %}
+              </div>
+              <ul class="mb-0 mt-2">
+                {% for item in order.items.all %}<li>{{ item.quantity }}× {{ item.food_name }}</li>{% endfor %}
+              </ul>
+            </div>
+            <form method="post" action="{% url 'staff:order_status' order.order_number %}" class="d-flex flex-wrap gap-2 align-items-start">
+              {% csrf_token %}
+              <button class="btn btn-sm btn-outline-brand" name="status" value="preparing" type="submit">Preparing</button>
+              <button class="btn btn-sm btn-outline-brand" name="status" value="out_for_delivery" type="submit">Out</button>
+              <button class="btn btn-sm btn-brand" name="status" value="delivered" type="submit">Done</button>
+            </form>
+          </div>
+        </div>
+        {% empty %}
+        <p class="section-copy">None.</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <h2 class="h4 mt-5 mb-3">Booking calendar (next 7 days)</h2>
+    <div class="table-responsive mb-5">
+      <table class="table table-sm align-middle">
+        <thead>
+          <tr>
+            <th style="min-width:7rem;">Time</th>
+            {% for d in calendar_days %}
+              <th class="text-center">{{ d|date:"D d M" }}</th>
+            {% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in calendar_rows %}
+            <tr>
+              <th>{{ row.slot_label }}</th>
+              {% for cell in row.cells %}
+                <td style="min-width:9rem;">
+                  {% if cell.bookings %}
+                    {% for b in cell.bookings|slice:":2" %}
+                      <div class="mb-2">
+                        <strong>{{ b.customer_name }}</strong>
+                        <div class="section-copy small mb-1">{{ b.guests }} guests · {{ b.get_status_display }}</div>
+                        {% if b.status == "pending" %}
+                          <form method="post" action="{% url 'staff:booking_status' b.booking_number %}" class="d-flex gap-2 flex-wrap">
+                            {% csrf_token %}
+                            <button class="btn btn-sm btn-brand" name="action" value="approve" type="submit">Approve</button>
+                            <button class="btn btn-sm btn-outline-brand" name="action" value="reject" type="submit">Reject</button>
+                          </form>
+                        {% endif %}
+                      </div>
+                    {% endfor %}
+                    {% if cell.bookings|length > 2 %}
+                      <div class="section-copy small text-muted">+{{ cell.bookings|length|add:"-2" }} more</div>
+                    {% endif %}
+                  {% else %}
+                    <span class="text-muted">—</span>
+                  {% endif %}
+                </td>
+              {% endfor %}
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <h2 class="h4 mb-3">Upcoming bookings</h2>
+    {% for booking in upcoming_bookings %}
+    <div class="order-summary-card mb-3">
+      <div class="d-flex flex-wrap justify-content-between gap-2">
+        <div>
+          <strong>{{ booking.booking_number }}</strong>
+          <div class="section-copy mb-0">
+            {{ booking.customer_name }} · {{ booking.guests }} guests · {{ booking.booking_date }} {{ booking.time_slot_label }} · {{ booking.get_status_display }}
+          </div>
+        </div>
+        {% if booking.status == "pending" %}
+        <form method="post" action="{% url 'staff:booking_status' booking.booking_number %}" class="d-flex gap-2">
+          {% csrf_token %}
+          <button class="btn btn-sm btn-brand" name="action" value="approve" type="submit">Approve</button>
+          <button class="btn btn-sm btn-outline-brand" name="action" value="reject" type="submit">Reject</button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+    {% empty %}
+    <p class="section-copy">No upcoming bookings.</p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

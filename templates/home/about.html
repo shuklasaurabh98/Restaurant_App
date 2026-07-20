@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}About — {{ SITE_NAME }}{% endblock %}
+
+{% block content %}
+<section class="page-hero page-hero--compact">
+  <div class="container">
+    <p class="section-eyebrow">About us</p>
+    <h1 class="section-title">{{ SITE_NAME }}</h1>
+    <p class="section-copy narrow">
+      We opened our doors to create a dining room that feels like home — warm light,
+      generous plates, and hospitality that remembers your name.
+    </p>
+  </div>
+</section>
+
+<section class="section pt-0">
+  <div class="container">
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-6">
+        <p class="section-eyebrow">Our story</p>
+        <h2 class="section-title">Family recipes, modern service</h2>
+        <p class="section-copy">
+          Our kitchen blends North Indian comfort with everyday favourites — pizzas, pastas,
+          Chinese classics, and dessert trays for celebrations. Local produce and day-fresh breads
+          keep the menu honest.
+        </p>
+        <p class="section-copy mb-0">
+          <strong>Hours:</strong> {{ SITE_HOURS }}<br>
+          <strong>Phone:</strong> <a href="tel:{{ SITE_PHONE }}">{{ SITE_PHONE }}</a><br>
+          <strong>Address:</strong> {{ SITE_ADDRESS }}
+        </p>
+      </div>
+      <div class="col-lg-6">
+        <div class="about-photo-grid">
+          {% for item in about_gallery %}
+          <img src="{% static item.src %}" alt="{{ item.alt }}" loading="lazy">
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <p class="section-eyebrow">Why dine with us</p>
+      <h2 class="section-title">What guests love</h2>
+    </div>
+    <div class="row g-3">
+      {% for item in why_us %}
+      <div class="col-md-4">
+        <div class="order-promo">
+          <i class="bi bi-heart" aria-hidden="true"></i>
+          <div>
+            <strong>{{ item.title }}</strong>
+            <span>{{ item.blurb }}</span>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section pt-0">
+  <div class="container">
+    <div class="section-head">
+      <p class="section-eyebrow">Milestones</p>
+      <h2 class="section-title">Our journey</h2>
+    </div>
+    <div class="row g-3">
+      {% for m in milestones %}
+      <div class="col-6 col-md-3">
+        <div class="order-summary-card text-center h-100">
+          <strong class="d-block" style="font-family:var(--font-display);font-size:1.8rem;color:var(--accent);">{{ m.year }}</strong>
+          <span class="section-copy mb-0">{{ m.label }}</span>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="mt-4 d-flex flex-wrap gap-2">
+      <a href="{% url 'bookings:book' %}" class="btn btn-brand">Book a table</a>
+      <a href="{% url 'orders:online' %}" class="btn btn-outline-brand">Order online</a>
+      {% if SITE_WHATSAPP %}
+      <a class="btn btn-ghost" href="https://wa.me/{{ SITE_WHATSAPP }}" target="_blank" rel="noopener">WhatsApp us</a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}
