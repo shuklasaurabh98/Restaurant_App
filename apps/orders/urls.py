@@ -33,9 +33,20 @@ urlpatterns = [
     ),
     path("track/<str:order_number>/", views.OrderTrackView.as_view(), name="track"),
     path(
+        "track/<str:order_number>/status/",
+        views.OrderTrackStatusAPIView.as_view(),
+        name="track_status",
+    ),
+    path(
         "receipt/<str:order_number>/",
         views.OrderReceiptView.as_view(),
         name="receipt",
     ),
+    path(
+        "pay/<str:order_number>/refund/",
+        views.OrderRefundView.as_view(),
+        name="refund",
+    ),
+    path("webhook/razorpay/", views.RazorpayWebhookView.as_view(), name="razorpay_webhook"),
     path("track/", views.OrderListView.as_view(), name="track_list"),
 ]

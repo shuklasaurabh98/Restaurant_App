@@ -1,16 +1,15 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static i18n %}
 
-{% block title %}About — {{ SITE_NAME }}{% endblock %}
+{% block title %}{% trans "About" %} — {{ SITE_NAME }}{% endblock %}
 
 {% block content %}
 <section class="page-hero page-hero--compact">
   <div class="container">
-    <p class="section-eyebrow">About us</p>
+    <p class="section-eyebrow">{% trans "About us" %}</p>
     <h1 class="section-title">{{ SITE_NAME }}</h1>
     <p class="section-copy narrow">
-      We opened our doors to create a dining room that feels like home — warm light,
-      generous plates, and hospitality that remembers your name.
+      {% trans "We opened our doors to create a dining room that feels like home — warm light, generous plates, and hospitality that remembers your name." %}
     </p>
   </div>
 </section>
@@ -19,17 +18,15 @@
   <div class="container">
     <div class="row g-4 align-items-center">
       <div class="col-lg-6">
-        <p class="section-eyebrow">Our story</p>
-        <h2 class="section-title">Family recipes, modern service</h2>
+        <p class="section-eyebrow">{% trans "Our story" %}</p>
+        <h2 class="section-title">{% trans "Family recipes, modern service" %}</h2>
         <p class="section-copy">
-          Our kitchen blends North Indian comfort with everyday favourites — pizzas, pastas,
-          Chinese classics, and dessert trays for celebrations. Local produce and day-fresh breads
-          keep the menu honest.
+          {% trans "Our kitchen blends North Indian comfort with everyday favourites — pizzas, pastas, Chinese classics, and dessert trays for celebrations. Local produce and day-fresh breads keep the menu honest." %}
         </p>
         <p class="section-copy mb-0">
-          <strong>Hours:</strong> {{ SITE_HOURS }}<br>
-          <strong>Phone:</strong> <a href="tel:{{ SITE_PHONE }}">{{ SITE_PHONE }}</a><br>
-          <strong>Address:</strong> {{ SITE_ADDRESS }}
+          <strong>{% trans "Hours:" %}</strong> {{ SITE_HOURS }}<br>
+          <strong>{% trans "Phone:" %}</strong> <a href="tel:{{ SITE_PHONE }}">{{ SITE_PHONE }}</a><br>
+          <strong>{% trans "Address:" %}</strong> {{ SITE_ADDRESS }}
         </p>
       </div>
       <div class="col-lg-6">
@@ -46,8 +43,8 @@
 <section class="section">
   <div class="container">
     <div class="section-head">
-      <p class="section-eyebrow">Why dine with us</p>
-      <h2 class="section-title">What guests love</h2>
+      <p class="section-eyebrow">{% trans "Why dine with us" %}</p>
+      <h2 class="section-title">{% trans "What guests love" %}</h2>
     </div>
     <div class="row g-3">
       {% for item in why_us %}
@@ -68,8 +65,8 @@
 <section class="section pt-0">
   <div class="container">
     <div class="section-head">
-      <p class="section-eyebrow">Milestones</p>
-      <h2 class="section-title">Our journey</h2>
+      <p class="section-eyebrow">{% trans "Milestones" %}</p>
+      <h2 class="section-title">{% trans "Our journey" %}</h2>
     </div>
     <div class="row g-3">
       {% for m in milestones %}
@@ -82,10 +79,10 @@
       {% endfor %}
     </div>
     <div class="mt-4 d-flex flex-wrap gap-2">
-      <a href="{% url 'bookings:book' %}" class="btn btn-brand">Book a table</a>
-      <a href="{% url 'orders:online' %}" class="btn btn-outline-brand">Order online</a>
+      <a href="{% url 'bookings:book' %}" class="btn btn-brand">{% trans "Book a table" %}</a>
+      <a href="{% url 'orders:online' %}" class="btn btn-outline-brand">{% trans "Order online" %}</a>
       {% if SITE_WHATSAPP %}
-      <a class="btn btn-ghost" href="https://wa.me/{{ SITE_WHATSAPP }}" target="_blank" rel="noopener">WhatsApp us</a>
+      <a class="btn btn-ghost" href="https://wa.me/{{ SITE_WHATSAPP }}" target="_blank" rel="noopener">{% trans "WhatsApp us" %}</a>
       {% endif %}
     </div>
   </div>

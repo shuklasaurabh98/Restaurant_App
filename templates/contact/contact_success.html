@@ -1,6 +1,7 @@
 {% extends "base.html" %}
+{% load i18n %}
 
-{% block title %}Message sent — {{ SITE_NAME }}{% endblock %}
+{% block title %}{% trans "Message sent" %} — {{ SITE_NAME }}{% endblock %}
 
 {% block content %}
 <section class="page-hero page-hero--compact">
@@ -8,14 +9,13 @@
     <div class="order-success-icon animate-rise" aria-hidden="true">
       <i class="bi bi-envelope-check-fill"></i>
     </div>
-    <h1 class="section-title animate-rise delay-1">We’ve got your message</h1>
+    <h1 class="section-title animate-rise delay-1">{% trans "We’ve got your message" %}</h1>
     <p class="section-copy mx-auto animate-rise delay-2">
-      Thanks for writing in. A confirmation has been sent to your email, and our team will reply soon.
-      For urgent reservations, call {{ SITE_PHONE }} or book online.
+      {% blocktrans with phone=SITE_PHONE %}Thanks for writing in. A confirmation has been sent to your email, and our team will reply soon. For urgent reservations, call {{ phone }} or book online.{% endblocktrans %}
     </p>
     <div class="d-flex flex-wrap justify-content-center gap-2 mt-3">
-      <a href="{% url 'bookings:book' %}" class="btn btn-brand">Book a table</a>
-      <a href="{% url 'home:index' %}" class="btn btn-outline-brand">Back to home</a>
+      <a href="{% url 'bookings:book' %}" class="btn btn-brand">{% trans "Book a table" %}</a>
+      <a href="{% url 'home:index' %}" class="btn btn-outline-brand">{% trans "Back to home" %}</a>
     </div>
   </div>
 </section>

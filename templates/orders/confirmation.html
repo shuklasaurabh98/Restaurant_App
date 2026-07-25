@@ -1,7 +1,7 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static i18n %}
 
-{% block title %}Order Confirmed — {{ SITE_NAME }}{% endblock %}
+{% block title %}{% trans "Order Confirmed" %} — {{ SITE_NAME }}{% endblock %}
 
 {% block body_class %}page-order-success{% endblock %}
 
@@ -11,20 +11,20 @@
     <div class="order-success-icon animate-rise" aria-hidden="true">
       <i class="bi bi-check-circle-fill"></i>
     </div>
-    <p class="section-eyebrow animate-rise delay-1">Order {{ order.order_number }}</p>
-    <h1 class="section-title animate-rise delay-1">We got your order!</h1>
+    <p class="section-eyebrow animate-rise delay-1">{% blocktrans with num=order.order_number %}Order {{ num }}{% endblocktrans %}</p>
+    <h1 class="section-title animate-rise delay-1">{% trans "We got your order!" %}</h1>
     <p class="section-copy mx-auto animate-rise delay-2">
-      Thank you, {{ order.customer_name }}. We’re preparing your food now — just like on Zomato &amp; Swiggy, you’ll get live updates in Notifications.
+      {% blocktrans with name=order.customer_name %}Thank you, {{ name }}. We’re preparing your food now — just like on Zomato & Swiggy, you’ll get live updates in Notifications.{% endblocktrans %}
     </p>
 
     <div class="status-banner animate-rise delay-2">
       <div class="status-banner__pulse"></div>
       <strong>{{ order.get_status_display }}</strong>
-      <span>Kitchen is working on your order</span>
+      <span>{% trans "Kitchen is working on your order" %}</span>
     </div>
 
     <div class="order-summary-card text-start mt-4 animate-rise delay-3">
-      <h2 class="h5 mb-3">Order summary</h2>
+      <h2 class="h5 mb-3">{% trans "Order summary" %}</h2>
       <ul class="list-unstyled mb-3">
         {% for item in order.items.all %}
         <li class="d-flex justify-content-between py-2 border-bottom border-secondary-subtle">
@@ -33,31 +33,31 @@
         </li>
         {% endfor %}
       </ul>
-      <div class="d-flex justify-content-between"><span>Subtotal</span><span>₹{{ order.subtotal }}</span></div>
-      <div class="d-flex justify-content-between"><span>Delivery</span><span>₹{{ order.delivery_fee }}</span></div>
-      <div class="d-flex justify-content-between fw-bold mt-2"><span>Total</span><span>₹{{ order.total }}</span></div>
+      <div class="d-flex justify-content-between"><span>{% trans "Subtotal" %}</span><span>₹{{ order.subtotal }}</span></div>
+      <div class="d-flex justify-content-between"><span>{% trans "Delivery" %}</span><span>₹{{ order.delivery_fee }}</span></div>
+      <div class="d-flex justify-content-between fw-bold mt-2"><span>{% trans "Total" %}</span><span>₹{{ order.total }}</span></div>
       <p class="section-copy mt-3 mb-1">
-        <strong>Payment:</strong>
+        <strong>{% trans "Payment:" %}</strong>
         {{ order.get_payment_method_display }}
         · {{ order.get_payment_status_display }}
       </p>
       {% if order.razorpay_payment_id %}
       <p class="section-copy mb-0">
-        <strong>Razorpay Payment ID:</strong>
+        <strong>{% trans "Razorpay Payment ID:" %}</strong>
         <span style="font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;">
           {{ order.razorpay_payment_id }}
         </span>
       </p>
       {% endif %}
-      <p class="section-copy mb-0"><strong>Deliver to:</strong> {{ order.delivery_address }}</p>
+      <p class="section-copy mb-0"><strong>{% trans "Deliver to:" %}</strong> {{ order.delivery_address }}</p>
     </div>
 
     <div class="d-flex flex-wrap justify-content-center gap-2 mt-4">
-      <a href="{% url 'orders:track' order.order_number %}" class="btn btn-brand">Track Order</a>
-      <a href="{% url 'notifications:list' %}" class="btn btn-outline-brand">View Notifications</a>
-      <a href="https://wa.me/{{ SITE_WHATSAPP }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-brand">WhatsApp updates</a>
-      <a href="{% url 'orders:receipt' order.order_number %}" class="btn btn-ghost">Receipt</a>
-      <a href="{% url 'menu:list' %}" class="btn btn-ghost">Order more</a>
+      <a href="{% url 'orders:track' order.order_number %}" class="btn btn-brand">{% trans "Track Order" %}</a>
+      <a href="{% url 'notifications:list' %}" class="btn btn-outline-brand">{% trans "View Notifications" %}</a>
+      <a href="https://wa.me/{{ SITE_WHATSAPP }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-brand">{% trans "WhatsApp updates" %}</a>
+      <a href="{% url 'orders:receipt' order.order_number %}" class="btn btn-ghost">{% trans "Receipt" %}</a>
+      <a href="{% url 'menu:list' %}" class="btn btn-ghost">{% trans "Order more" %}</a>
     </div>
   </div>
 </section>

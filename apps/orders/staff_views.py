@@ -26,22 +26,26 @@ class KitchenDashboardView(StaffRequiredMixin, TemplateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        active = Order.objects.exclude(
-            status__in=[Order.Status.DELIVERED, Order.Status.CANCELLED]
-        ).prefetch_related("items").order_by("placed_at")[:50]
+        active = (
+            Order.objects.exclude(
+                status__in=[Order.Status.DELIVERED, Order.Status.CANCELLED]
+            )
+            .prefetch_related("items")
+            .order_by("placed_at")
+        )
         today = timezone.localdate()
         bookings = Booking.objects.filter(
             booking_date__gte=today,
             booking_date__lte=today + timedelta(days=7),
         ).exclude(status=Booking.Status.CANCELLED).order_by("booking_date", "booking_time")[:40]
-        context["active_orders"] = active
-        context["orders_preparing"] = active.filter(status=Order.Status.PREPARING)
+        context["active_orders"] = active[:50]
+        context["orders_preparing"] = active.filter(status=Order.Status.PREPARING)[:50]
         context["orders_out_for_delivery"] = active.filter(
             status=Order.Status.OUT_FOR_DELIVERY
-        )
+        )[:50]
         context["orders_other"] = active.exclude(
             status__in=[Order.Status.PREPARING, Order.Status.OUT_FOR_DELIVERY]
-        )
+        )[:50]
         context["upcoming_bookings"] = bookings
         context["stats"] = {
             "preparing": Order.objects.filter(status=Order.Status.PREPARING).count(),

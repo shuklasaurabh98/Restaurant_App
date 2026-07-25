@@ -1,7 +1,15 @@
 from django.contrib import admin
 
-from .models import Booking
+from .models import Booking, DiningTable
 from .services import BookingService
+
+
+@admin.register(DiningTable)
+class DiningTableAdmin(admin.ModelAdmin):
+    list_display = ("number", "seats", "qr_token", "branch", "is_active")
+    list_filter = ("is_active", "branch")
+    search_fields = ("number", "qr_token")
+    readonly_fields = ("qr_token",)
 
 
 @admin.register(Booking)

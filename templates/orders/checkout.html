@@ -1,13 +1,13 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static i18n %}
 
-{% block title %}Checkout — {{ SITE_NAME }}{% endblock %}
+{% block title %}{% trans "Checkout" %} — {{ SITE_NAME }}{% endblock %}
 
 {% block content %}
 <section class="page-hero page-hero--compact">
   <div class="container">
-    <p class="section-eyebrow">Checkout</p>
-    <h1 class="section-title">Place your order</h1>
+    <p class="section-eyebrow">{% trans "Checkout" %}</p>
+    <h1 class="section-title">{% trans "Place your order" %}</h1>
     <div class="row g-4">
       <div class="col-lg-7">
         <div class="order-summary-card">
@@ -15,21 +15,21 @@
             {% csrf_token %}
             {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
             <div class="mb-3">
-              <label class="form-label" for="{{ form.customer_name.id_for_label }}">Name</label>
+              <label class="form-label" for="{{ form.customer_name.id_for_label }}">{% trans "Name" %}</label>
               {{ form.customer_name }}
             </div>
             <div class="mb-3">
-              <label class="form-label" for="{{ form.customer_phone.id_for_label }}">Phone</label>
+              <label class="form-label" for="{{ form.customer_phone.id_for_label }}">{% trans "Phone" %}</label>
               {{ form.customer_phone }}
             </div>
             {% if not user.is_authenticated %}
             <div class="mb-3">
-              <label class="form-label" for="{{ form.customer_email.id_for_label }}">Email</label>
+              <label class="form-label" for="{{ form.customer_email.id_for_label }}">{% trans "Email" %}</label>
               {{ form.customer_email }}
             </div>
             {% endif %}
             <fieldset class="mb-3">
-              <legend class="form-label">Fulfillment</legend>
+              <legend class="form-label">{% trans "Fulfillment" %}</legend>
               {% for radio in form.fulfillment_type %}
               <div class="form-check">
                 {{ radio.tag }}
@@ -38,14 +38,14 @@
               {% endfor %}
             </fieldset>
             <div class="mb-3" id="deliveryAddressField">
-              <label class="form-label" for="{{ form.delivery_address.id_for_label }}">Delivery address</label>
+              <label class="form-label" for="{{ form.delivery_address.id_for_label }}">{% trans "Delivery address" %}</label>
               {% if user.is_authenticated and saved_addresses %}
               <div class="mb-2">
-                <label class="form-label" for="savedAddressSelect">Saved address</label>
+                <label class="form-label" for="savedAddressSelect">{% trans "Saved address" %}</label>
                 <select id="savedAddressSelect" class="form-select">
                   {% for a in saved_addresses %}
                     <option value="{{ a.full_name }}, {{ a.phone }}, {{ a.line1 }}{% if a.line2 %}, {{ a.line2 }}{% endif %}, {{ a.city }}, {{ a.state }} {{ a.postal_code }}, {{ a.country }}"{% if a.is_default %} selected{% endif %}>
-                      {{ a.full_name }}{% if a.is_default %} (Default){% endif %}
+                      {{ a.full_name }}{% if a.is_default %} ({% trans "Default" %}){% endif %}
                     </option>
                   {% endfor %}
                 </select>
@@ -53,14 +53,14 @@
               {% endif %}
               {{ form.delivery_address }}
               {% if form.delivery_address.errors %}<div class="text-danger small">{{ form.delivery_address.errors|striptags }}</div>{% endif %}
-              <p class="section-copy small mb-0 mt-1">Free delivery on orders above ₹{{ free_delivery_min }}.</p>
+              <p class="section-copy small mb-0 mt-1">{% blocktrans with amount=free_delivery_min %}Free delivery on orders above ₹{{ amount }}.{% endblocktrans %}</p>
             </div>
             <div class="mb-3">
-              <label class="form-label" for="{{ form.special_instructions.id_for_label }}">Special instructions</label>
+              <label class="form-label" for="{{ form.special_instructions.id_for_label }}">{% trans "Special instructions" %}</label>
               {{ form.special_instructions }}
             </div>
             <div class="mb-3">
-              <label class="form-label" for="{{ form.coupon_code.id_for_label }}">Coupon</label>
+              <label class="form-label" for="{{ form.coupon_code.id_for_label }}">{% trans "Coupon" %}</label>
               {{ form.coupon_code }}
             </div>
             {% if user.is_authenticated and loyalty_points and loyalty_points > 0 %}
@@ -68,20 +68,20 @@
               <div class="form-check">
                 {{ form.redeem_points }}
                 <label class="form-check-label" for="{{ form.redeem_points.id_for_label }}">
-                  Redeem loyalty points ({{ loyalty_points }} available)
+                  {% blocktrans with points=loyalty_points %}Redeem loyalty points ({{ points }} available){% endblocktrans %}
                 </label>
               </div>
-              <p class="section-copy small mb-0 mt-1">Redeem for ₹1 discount per point.</p>
+              <p class="section-copy small mb-0 mt-1">{% trans "Redeem for ₹1 discount per point." %}</p>
             </div>
             {% endif %}
             {% if checkout_mode == "item" %}
             <div class="mb-3" style="max-width:8rem;">
-              <label class="form-label" for="{{ form.quantity.id_for_label }}">Quantity</label>
+              <label class="form-label" for="{{ form.quantity.id_for_label }}">{% trans "Quantity" %}</label>
               {{ form.quantity }}
             </div>
             {% endif %}
             <fieldset class="mb-4">
-              <legend class="form-label">Payment</legend>
+              <legend class="form-label">{% trans "Payment" %}</legend>
               {% for radio in form.payment_method %}
               <div class="form-check">
                 {{ radio.tag }}
@@ -89,13 +89,13 @@
               </div>
               {% endfor %}
             </fieldset>
-            <button type="submit" class="btn btn-brand btn-lg w-100">Confirm &amp; Place Order</button>
+            <button type="submit" class="btn btn-brand btn-lg w-100">{% trans "Confirm & Place Order" %}</button>
           </form>
         </div>
       </div>
       <div class="col-lg-5">
         <div class="order-summary-card">
-          <h2 class="h5 mb-3">Your items</h2>
+          <h2 class="h5 mb-3">{% trans "Your items" %}</h2>
           {% if checkout_mode == "item" %}
             <div class="d-flex gap-3 align-items-center mb-3">
               {% if food.image_static %}
@@ -105,21 +105,21 @@
               {% endif %}
               <div>
                 <strong>{{ food.name }}</strong>
-                {% if food.discount > 0 %}<span class="offer-pill" style="position:static;display:inline-block;margin-left:0.35rem;">{{ food.discount|floatformat:0 }}% off</span>{% endif %}
-                <div class="section-copy mb-0">Qty {{ quantity }} · ₹{{ food.discounted_price }} each</div>
+                {% if food.discount > 0 %}<span class="offer-pill" style="position:static;display:inline-block;margin-left:0.35rem;">{% blocktrans with pct=food.discount|floatformat:0 %}{{ pct }}% off{% endblocktrans %}</span>{% endif %}
+                <div class="section-copy mb-0">{% blocktrans with qty=quantity price=food.discounted_price %}Qty {{ qty }} · ₹{{ price }} each{% endblocktrans %}</div>
               </div>
             </div>
           {% else %}
             {% for item in items %}
             <div class="d-flex justify-content-between py-2 border-bottom border-secondary-subtle">
-              <span>{{ item.quantity }}× {{ item.food.name }}{% if item.food.discount > 0 %} <span class="badge-soft">{{ item.food.discount|floatformat:0 }}% off</span>{% endif %}</span>
+              <span>{{ item.quantity }}× {{ item.food.name }}{% if item.food.discount > 0 %} <span class="badge-soft">{% blocktrans with pct=item.food.discount|floatformat:0 %}{{ pct }}% off{% endblocktrans %}</span>{% endif %}</span>
               <span>₹{{ item.line_total }}</span>
             </div>
             {% endfor %}
           {% endif %}
-          <div class="d-flex justify-content-between mt-3"><span>Subtotal</span><span>₹{{ subtotal }}</span></div>
-          <div class="d-flex justify-content-between"><span>Delivery</span><span>₹{{ delivery_fee }}</span></div>
-          <div class="d-flex justify-content-between fw-bold mt-2"><span>Total</span><span>₹{{ total }}</span></div>
+          <div class="d-flex justify-content-between mt-3"><span>{% trans "Subtotal" %}</span><span>₹{{ subtotal }}</span></div>
+          <div class="d-flex justify-content-between"><span>{% trans "Delivery" %}</span><span>₹{{ delivery_fee }}</span></div>
+          <div class="d-flex justify-content-between fw-bold mt-2"><span>{% trans "Total" %}</span><span>₹{{ total }}</span></div>
         </div>
       </div>
     </div>

@@ -1,0 +1,78 @@
+{% load i18n %}
+<div class="ai-assistant-panel" id="aiAssistant">
+  <div class="ai-assistant-chat" id="aiChat">
+    <div class="ai-assistant-chat__log" id="aiLog">
+      <div class="ai-msg ai-msg--bot">{% trans "Ask me things like “spicy veg under 300” or “chicken biryani”." %}</div>
+    </div>
+    <form class="ai-assistant-chat__form" id="aiForm">
+      {% csrf_token %}
+      <input type="text" class="form-control form-control-sm" id="aiInput" placeholder="{% trans 'What are you craving?' %}" autocomplete="off" required>
+      <button class="btn btn-brand btn-sm" type="submit">{% trans "Ask" %}</button>
+    </form>
+  </div>
+  <button type="button" class="ai-assistant-fab" id="aiToggle" aria-expanded="false">
+    <i class="bi bi-book" aria-hidden="true"></i>
+    <span>{% trans "Menu AI" %}</span>
+    <i class="bi bi-stars ai-assistant-fab__spark" aria-hidden="true"></i>
+  </button>
+</div>
+<script>
+(() => {
+  const panel = document.getElementById("aiAssistant");
+  if (!panel) return;
+  const chat = document.getElementById("aiChat");
+  const toggle = document.getElementById("aiToggle");
+  const form = document.getElementById("aiForm");
+  const input = document.getElementById("aiInput");
+  const log = document.getElementById("aiLog");
+  const csrf = form.querySelector("[name=csrfmiddlewaretoken]")?.value;
+  toggle.addEventListener("click", () => {
+    const open = chat.classList.toggle("is-open");
+    toggle.setAttribute("aria-expanded", open ? "true" : "false");
+  });
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const q = input.value.trim();
+    if (!q) return;
+    const userMsg = document.createElement("div");
+    userMsg.className = "ai-msg ai-msg--user";
+    userMsg.textContent = q;
+    log.appendChild(userMsg);
+    input.value = "";
+    try {
+      const res = await fetch("{% url 'menu:assistant' %}", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRFToken": csrf || "",
+        },
+        body: JSON.stringify({ query: q }),
+      });
+      const data = await res.json();
+      const bot = document.createElement("div");
+      bot.className = "ai-msg ai-msg--bot";
+      bot.style.whiteSpace = "pre-wrap";
+      bot.textContent = data.reply || "…";
+      if (data.dishes && data.dishes.length) {
+        const links = document.createElement("div");
+        links.className = "mt-2";
+        data.dishes.forEach((d) => {
+          const a = document.createElement("a");
+          a.href = d.url;
+          a.className = "d-block small";
+          a.textContent = `${d.name} · ₹${d.price}`;
+          links.appendChild(a);
+        });
+        bot.appendChild(links);
+      }
+      log.appendChild(bot);
+      log.scrollTop = log.scrollHeight;
+    } catch (_) {
+      const bot = document.createElement("div");
+      bot.className = "ai-msg ai-msg--bot";
+      bot.textContent = "Sorry — assistant is unavailable right now.";
+      log.appendChild(bot);
+    }
+  });
+})();
+</script>

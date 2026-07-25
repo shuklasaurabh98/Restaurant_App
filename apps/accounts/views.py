@@ -73,6 +73,20 @@ class ProfileView(LoginRequiredMixin, TemplateView):
             context["loyalty_points"] = self.request.user.loyalty_account.points
         except LoyaltyAccount.DoesNotExist:
             context["loyalty_points"] = 0
+        user = self.request.user
+        if not user.referral_code:
+            import secrets
+
+            user.referral_code = secrets.token_hex(4).upper()
+            user.save(update_fields=["referral_code"])
+        context["referral_code"] = user.referral_code
+        from apps.accounts.models import WalletAccount, MealSubscription
+
+        wallet, _ = WalletAccount.objects.get_or_create(user=user)
+        context["wallet_balance"] = wallet.balance
+        context["meal_subscriptions"] = MealSubscription.objects.filter(
+            user=user, is_active=True
+        )
         return context
 
 

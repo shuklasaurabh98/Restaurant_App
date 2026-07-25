@@ -1,19 +1,19 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static i18n %}
 
-{% block title %}Gallery — {{ SITE_NAME }}{% endblock %}
-{% block meta_description %}Dining room and signature dish photography from {{ SITE_NAME }}.{% endblock %}
+{% block title %}{% trans "Gallery" %} — {{ SITE_NAME }}{% endblock %}
+{% block meta_description %}{% blocktrans %}Dining room and signature dish photography from {{ SITE_NAME }}.{% endblocktrans %}{% endblock %}
 
 {% block content %}
 <section class="page-hero page-hero--compact">
   <div class="container">
-    <p class="section-eyebrow">Gallery</p>
-    <h1 class="section-title">Dining room &amp; dishes</h1>
-    <p class="section-copy">A look inside our space and the plates we serve.</p>
+    <p class="section-eyebrow">{% trans "Gallery" %}</p>
+    <h1 class="section-title">{% trans "Dining room & dishes" %}</h1>
+    <p class="section-copy">{% trans "A look inside our space and the plates we serve." %}</p>
     <div class="gallery-filters">
-      <a href="{% url 'home:gallery' %}" class="gallery-filter{% if active_category == 'all' %} is-active{% endif %}">All</a>
-      <a href="{% url 'home:gallery' %}?category=dining" class="gallery-filter{% if active_category == 'dining' %} is-active{% endif %}">Dining room</a>
-      <a href="{% url 'home:gallery' %}?category=dishes" class="gallery-filter{% if active_category == 'dishes' %} is-active{% endif %}">Dishes</a>
+      <a href="{% url 'home:gallery' %}" class="gallery-filter{% if active_category == 'all' %} is-active{% endif %}">{% trans "All" %}</a>
+      <a href="{% url 'home:gallery' %}?category=dining" class="gallery-filter{% if active_category == 'dining' %} is-active{% endif %}">{% trans "Dining room" %}</a>
+      <a href="{% url 'home:gallery' %}?category=dishes" class="gallery-filter{% if active_category == 'dishes' %} is-active{% endif %}">{% trans "Dishes" %}</a>
     </div>
   </div>
 </section>
@@ -49,7 +49,7 @@
       </div>
       {% empty %}
       <div class="col-12">
-        <p class="section-copy mb-0">No images in this category yet.</p>
+        <p class="section-copy mb-0">{% trans "No images in this category yet." %}</p>
       </div>
       {% endfor %}
     </div>

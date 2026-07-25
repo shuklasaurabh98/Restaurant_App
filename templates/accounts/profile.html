@@ -1,6 +1,7 @@
 {% extends "base.html" %}
+{% load i18n %}
 
-{% block title %}Profile — {{ SITE_NAME }}{% endblock %}
+{% block title %}{% trans "Profile" %} — {{ SITE_NAME }}{% endblock %}
 
 {% block content %}
 <section class="page-hero page-hero--compact">
@@ -14,12 +15,12 @@
         {% endif %}
       </div>
       <div>
-        <p class="section-eyebrow">Your account</p>
+        <p class="section-eyebrow">{% trans "Your account" %}</p>
         <h1 class="section-title mb-1">{{ user.display_name }}</h1>
         <p class="section-copy mb-3">{{ user.email }}{% if user.phone %} · {{ user.phone }}{% endif %}</p>
         <div class="d-flex flex-wrap gap-2">
-          <a href="{% url 'accounts:profile_edit' %}" class="btn btn-brand btn-sm">Edit profile</a>
-          <a href="{% url 'accounts:password_change' %}" class="btn btn-outline-brand btn-sm">Change password</a>
+          <a href="{% url 'accounts:profile_edit' %}" class="btn btn-brand btn-sm">{% trans "Edit profile" %}</a>
+          <a href="{% url 'accounts:password_change' %}" class="btn btn-outline-brand btn-sm">{% trans "Change password" %}</a>
         </div>
       </div>
     </div>
@@ -28,44 +29,56 @@
       <div class="col-lg-6">
         <div class="info-panel">
           <div class="mb-3">
-            <h2 class="h5 mb-1">Your loyalty points</h2>
+            <h2 class="h5 mb-1">{% trans "Your loyalty points" %}</h2>
             {% if loyalty_points > 0 %}
-              <p class="section-copy mb-0">You have <strong>{{ loyalty_points }}</strong> points. You can redeem them at checkout for ₹1 discount per point.</p>
+              <p class="section-copy mb-0">{% blocktrans with points=loyalty_points %}You have <strong>{{ points }}</strong> points. You can redeem them at checkout for ₹1 discount per point.{% endblocktrans %}</p>
             {% else %}
-              <p class="section-copy mb-0">You currently have <strong>0</strong> points. Place orders to earn loyalty points.</p>
+              <p class="section-copy mb-0">{% blocktrans %}You currently have <strong>0</strong> points. Place orders to earn loyalty points.{% endblocktrans %}</p>
+            {% endif %}
+          </div>
+          <div class="mb-3">
+            <h2 class="h5 mb-1">{% trans "Wallet & referral" %}</h2>
+            <p class="section-copy mb-1">{% trans "Wallet balance" %}: <strong>₹{{ wallet_balance }}</strong></p>
+            <p class="section-copy mb-0">{% trans "Invite friends with code" %}: <strong>{{ referral_code }}</strong></p>
+            {% if meal_subscriptions %}
+            <ul class="mt-2 mb-0">
+              {% for sub in meal_subscriptions %}
+              <li>{{ sub.get_plan_display }} · {% trans "next" %} {{ sub.next_delivery_on|default:"—" }}</li>
+              {% endfor %}
+            </ul>
             {% endif %}
           </div>
           <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-            <h2 class="h5 mb-0">Saved addresses</h2>
-            <a href="{% url 'accounts:address_add' %}" class="btn btn-brand btn-sm">Add address</a>
+            <h2 class="h5 mb-0">{% trans "Saved addresses" %}</h2>
+            <a href="{% url 'accounts:address_add' %}" class="btn btn-brand btn-sm">{% trans "Add address" %}</a>
           </div>
           {% if addresses %}
             <ul class="list-unstyled mb-0">
               {% for address in addresses %}
               <li class="address-item">
                 <strong>{{ address.full_name }}</strong>
-                {% if address.is_default %}<span class="badge-soft">Default</span>{% endif %}
+                {% if address.is_default %}<span class="badge-soft">{% trans "Default" %}</span>{% endif %}
                 <p class="mb-0">{{ address.line1 }}{% if address.line2 %}, {{ address.line2 }}{% endif %}<br>
                 {{ address.city }}, {{ address.state }} {{ address.postal_code }}</p>
                   <div class="d-flex flex-wrap gap-2 mt-2">
-                    <a href="{% url 'accounts:address_edit' address.pk %}" class="btn btn-outline-brand btn-sm">Edit</a>
-                    <a href="{% url 'accounts:address_delete' address.pk %}" class="btn btn-ghost btn-sm">Delete</a>
+                    <a href="{% url 'accounts:address_edit' address.pk %}" class="btn btn-outline-brand btn-sm">{% trans "Edit" %}</a>
+                    <a href="{% url 'accounts:address_delete' address.pk %}" class="btn btn-ghost btn-sm">{% trans "Delete" %}</a>
                   </div>
               </li>
               {% endfor %}
             </ul>
           {% else %}
-            <p class="section-copy mb-0">No addresses yet. Add your first address so checkout becomes faster.</p>
+            <p class="section-copy mb-0">{% trans "No addresses yet. Add your first address so checkout becomes faster." %}</p>
           {% endif %}
         </div>
       </div>
       <div class="col-lg-6">
         <div class="info-panel">
-          <h2 class="h5">Quick links</h2>
+          <h2 class="h5">{% trans "Quick links" %}</h2>
           <ul class="footer-links mb-0">
-            <li><a href="{% url 'orders:list' %}">My orders / Track</a></li>
-            <li><a href="{% url 'notifications:list' %}">Notifications</a></li>
-            <li><a href="{% url 'menu:list' %}">Order online</a></li>
+            <li><a href="{% url 'orders:list' %}">{% trans "My orders / Track" %}</a></li>
+            <li><a href="{% url 'notifications:list' %}">{% trans "Notifications" %}</a></li>
+            <li><a href="{% url 'menu:list' %}">{% trans "Order online" %}</a></li>
           </ul>
         </div>
       </div>

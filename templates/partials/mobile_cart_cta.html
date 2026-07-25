@@ -1,0 +1,32 @@
+{% load i18n %}
+{% if cart_count or request.resolver_match.namespace == "home" and request.resolver_match.url_name == "index" %}
+{% if request.resolver_match.namespace == "home" and request.resolver_match.url_name == "index" %}
+<a href="{% url 'cart:detail' %}" class="home-cart-bar" id="mobileCartCta" aria-label="{% trans 'View cart' %}">
+  <span class="home-cart-bar__left">
+    <span class="home-cart-bar__bag" aria-hidden="true"><i class="bi bi-bag"></i></span>
+    <span class="home-cart-bar__meta">
+      <strong>{% trans "Your Cart" %}</strong>
+      <small>{% blocktrans count counter=cart_count|default:0 %}{{ counter }} item{% plural %}{{ counter }} items{% endblocktrans %}</small>
+    </span>
+  </span>
+  <span class="home-cart-bar__divider" aria-hidden="true"></span>
+  <span class="home-cart-bar__right">
+    <span class="home-cart-bar__total">₹{{ cart_subtotal|default:"0.00"|floatformat:2 }}</span>
+    <span class="home-cart-bar__cta">{% trans "View Cart" %}</span>
+    <span class="home-cart-bar__chip">
+      <i class="bi bi-bag" aria-hidden="true"></i>
+      <em>{{ cart_count|default:0 }}</em>
+    </span>
+  </span>
+</a>
+{% else %}
+<a href="{% url 'cart:detail' %}" class="mobile-cart-cta d-xl-none" id="mobileCartCta" aria-label="{% trans 'View cart' %}">
+  <span class="mobile-cart-cta__icon"><i class="bi bi-bag-check"></i></span>
+  <span class="mobile-cart-cta__copy">
+    <strong>{% trans "View cart" %}</strong>
+    <small>{% blocktrans count counter=cart_count %}{{ counter }} item{% plural %}{{ counter }} items{% endblocktrans %}</small>
+  </span>
+  <span class="mobile-cart-cta__go"><i class="bi bi-chevron-right"></i></span>
+</a>
+{% endif %}
+{% endif %}

@@ -51,6 +51,7 @@ LOCAL_APPS = [
     "apps.notifications.apps.NotificationsConfig",
     "apps.bookings.apps.BookingsConfig",
     "apps.contact.apps.ContactConfig",
+    "apps.dashboard.apps.DashboardConfig",
 ]
 
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
@@ -120,11 +121,12 @@ AUTHENTICATION_BACKENDS = [
     "allauth.account.auth_backends.AuthenticationBackend",
 ]
 
-LANGUAGE_CODE = "en-us"
+LANGUAGE_CODE = "en"
 LANGUAGES = [
     ("en", "English"),
     ("hi", "Hindi"),
 ]
+LOCALE_PATHS = [BASE_DIR / "locale"]
 TIME_ZONE = os.getenv("TIME_ZONE", "Asia/Kolkata")
 USE_I18N = True
 USE_TZ = True
@@ -214,10 +216,22 @@ SITE_FACEBOOK = os.getenv("SITE_FACEBOOK", "https://facebook.com/")
 SITE_TWITTER = os.getenv("SITE_TWITTER", "https://x.com/")
 SITE_WHATSAPP = os.getenv("SITE_WHATSAPP", "919198919640")  # digits only for wa.me
 
+# ElevenLabs ConvAI voice support (public agent widget). Leave blank to hide the widget.
+ELEVENLABS_AGENT_ID = os.getenv("ELEVENLABS_AGENT_ID", "").strip()
+
 # Razorpay (Online Payment). Leave blank for local demo payment mode.
 RAZORPAY_KEY_ID = os.getenv("RAZORPAY_KEY_ID", "")
 RAZORPAY_KEY_SECRET = os.getenv("RAZORPAY_KEY_SECRET", "")
 RAZORPAY_WEBHOOK_SECRET = os.getenv("RAZORPAY_WEBHOOK_SECRET", "")
+
+# Celery / Redis (optional — falls back to eager/local if Redis down)
+CELERY_BROKER_URL = os.getenv("CELERY_BROKER_URL", "redis://127.0.0.1:6379/0")
+CELERY_RESULT_BACKEND = os.getenv("CELERY_RESULT_BACKEND", CELERY_BROKER_URL)
+CELERY_TASK_ALWAYS_EAGER = os.getenv("CELERY_TASK_ALWAYS_EAGER", "True").lower() in (
+    "true",
+    "1",
+    "yes",
+)
 
 LOGGING = {
     "version": 1,

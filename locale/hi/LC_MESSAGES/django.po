@@ -1,0 +1,1286 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: restaurant-management\n"
+"Language: hi\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Login"
+msgstr "लॉग इन"
+
+msgid "Welcome back"
+msgstr "वापसी पर स्वागत है"
+
+msgid "Sign in"
+msgstr "साइन इन करें"
+
+msgid "Email"
+msgstr "ईमेल"
+
+msgid "Password"
+msgstr "पासवर्ड"
+
+msgid "Remember me"
+msgstr "मुझे याद रखें"
+
+msgid "Forgot password?"
+msgstr "पासवर्ड भूल गए?"
+
+msgid "New here?"
+msgstr "यहाँ नए हैं?"
+
+msgid "Create an account"
+msgstr "खाता बनाएं"
+
+msgid "Change password"
+msgstr "पासवर्ड बदलें"
+
+msgid "Update password"
+msgstr "पासवर्ड अपडेट करें"
+
+msgid "Profile"
+msgstr "प्रोफ़ाइल"
+
+msgid "Your account"
+msgstr "आपका खाता"
+
+msgid "Edit profile"
+msgstr "प्रोफ़ाइल संपादित करें"
+
+msgid "Your loyalty points"
+msgstr "आपके लॉयल्टी पॉइंट्स"
+
+msgid "Saved addresses"
+msgstr "सहेजे गए पते"
+
+msgid "Add address"
+msgstr "पता जोड़ें"
+
+msgid "Default"
+msgstr "डिफ़ॉल्ट"
+
+msgid "Edit"
+msgstr "संपादित करें"
+
+msgid "Delete"
+msgstr "हटाएं"
+
+msgid "No addresses yet. Add your first address so checkout becomes faster."
+msgstr ""
+"अभी तक कोई पता नहीं है। चेकआउट को तेज़ बनाने के लिए अपना पहला पता जोड़ें।"
+
+msgid "Quick links"
+msgstr "त्वरित लिंक"
+
+msgid "My orders / Track"
+msgstr "मेरे ऑर्डर / ट्रैक करें"
+
+msgid "Notifications"
+msgstr "सूचनाएं"
+
+msgid "Order online"
+msgstr "ऑनलाइन ऑर्डर करें"
+
+msgid ""
+"You have <strong>%(points)s</strong> points. You can redeem them at checkout"
+" for ₹1 discount per point."
+msgstr ""
+"आपके पास <strong>%(points)s</strong> पॉइंट्स हैं। आप इन्हें चेकआउट पर प्रति "
+"पॉइंट ₹1 की छूट के लिए भुना सकते हैं।"
+
+msgid ""
+"You currently have <strong>0</strong> points. Place orders to earn loyalty "
+"points."
+msgstr ""
+"आपके पास अभी <strong>0</strong> पॉइंट्स हैं। लॉयल्टी पॉइंट्स कमाने के लिए "
+"ऑर्डर करें।"
+
+msgid "Save changes"
+msgstr "बदलाव सहेजें"
+
+msgid "Back to profile"
+msgstr "प्रोफ़ाइल पर वापस जाएं"
+
+msgid "Register"
+msgstr "रजिस्टर"
+
+msgid "Join us"
+msgstr "हमसे जुड़ें"
+
+msgid "Create account"
+msgstr "खाता बनाएं"
+
+msgid "First name"
+msgstr "पहला नाम"
+
+msgid "Last name"
+msgstr "अंतिम नाम"
+
+msgid "Phone"
+msgstr "फ़ोन"
+
+msgid "Confirm password"
+msgstr "पासवर्ड की पुष्टि करें"
+
+msgid "Already registered?"
+msgstr "पहले से रजिस्टर्ड हैं?"
+
+msgid "Book a Table"
+msgstr "टेबल बुक करें"
+
+msgid "Reservations"
+msgstr "आरक्षण"
+
+msgid "Book a table"
+msgstr "टेबल बुक करें"
+
+msgid ""
+"Pick a date, choose a time slot, and tell us how many guests. We’ll confirm "
+"your booking shortly."
+msgstr ""
+"एक तारीख चुनें, समय स्लॉट चुनें, और हमें बताएं कि कितने मेहमान होंगे। हम "
+"शीघ्र ही आपकी बुकिंग की पुष्टि करेंगे।"
+
+msgid "View my bookings"
+msgstr "मेरी बुकिंग देखें"
+
+msgid "Open calendar"
+msgstr "कैलेंडर खोलें"
+
+msgid "Slots show remaining tables for the date you pick (max 4 per slot)."
+msgstr ""
+"स्लॉट आपकी चुनी हुई तारीख के लिए बची हुई टेबलें दिखाते हैं (प्रति स्लॉट "
+"अधिकतम 4)।"
+
+msgid "Request Table Booking"
+msgstr "टेबल बुकिंग का अनुरोध करें"
+
+msgid ""
+"Reserve a table at %(SITE_NAME)s. Choose date, time slot, guests, and "
+"seating preference."
+msgstr ""
+"%(SITE_NAME)s पर टेबल आरक्षित करें। तारीख, समय स्लॉट, मेहमान और बैठने की "
+"पसंद चुनें।"
+
+msgid ""
+"Type numbers only — slashes appear automatically "
+"(<strong>dd/mm/yyyy</strong>). Or use the calendar icon."
+msgstr ""
+"केवल अंक लिखें — स्लैश स्वतः दिखाई देंगे (<strong>dd/mm/yyyy</strong>)। या "
+"कैलेंडर आइकन का उपयोग करें।"
+
+msgid "Booking"
+msgstr "बुकिंग"
+
+msgid "Reservation"
+msgstr "आरक्षण"
+
+msgid "Status:"
+msgstr "स्थिति:"
+
+msgid "Name:"
+msgstr "नाम:"
+
+msgid "Guests:"
+msgstr "मेहमान:"
+
+msgid "Date:"
+msgstr "तारीख:"
+
+msgid "Time:"
+msgstr "समय:"
+
+msgid "Table:"
+msgstr "टेबल:"
+
+msgid "Phone:"
+msgstr "फ़ोन:"
+
+msgid "Book another table"
+msgstr "एक और टेबल बुक करें"
+
+msgid "Booking Received"
+msgstr "बुकिंग प्राप्त हुई"
+
+msgid "We got your booking!"
+msgstr "हमें आपकी बुकिंग मिल गई है!"
+
+msgid "Guests"
+msgstr "मेहमान"
+
+msgid "Date"
+msgstr "तारीख"
+
+msgid "Time slot"
+msgstr "समय स्लॉट"
+
+msgid "Table"
+msgstr "टेबल"
+
+msgid "Occasion"
+msgstr "अवसर"
+
+msgid "Status"
+msgstr "स्थिति"
+
+msgid "Special request"
+msgstr "विशेष अनुरोध"
+
+msgid "My bookings"
+msgstr "मेरी बुकिंग"
+
+msgid "Back to home"
+msgstr "होम पर वापस जाएं"
+
+msgid ""
+"Thanks, %(name)s. Your table request is <strong>pending "
+"confirmation</strong>. We’ll notify you once it’s approved."
+msgstr ""
+"धन्यवाद, %(name)s। आपकी टेबल का अनुरोध <strong>पुष्टि की प्रतीक्षा में "
+"है</strong>। स्वीकृत होने पर हम आपको सूचित करेंगे।"
+
+msgid "%(counter)s person"
+msgid_plural "%(counter)s persons"
+msgstr[0] "%(counter)s व्यक्ति"
+msgstr[1] "%(counter)s व्यक्ति"
+
+msgid "My Bookings"
+msgstr "मेरी बुकिंग"
+
+msgid "View"
+msgstr "देखें"
+
+msgid "No bookings yet."
+msgstr "अभी तक कोई बुकिंग नहीं है।"
+
+msgid "%(counter)s guest"
+msgid_plural "%(counter)s guests"
+msgstr[0] "%(counter)s मेहमान"
+msgstr[1] "%(counter)s मेहमान"
+
+msgid "Cart"
+msgstr "कार्ट"
+
+msgid "Your cart"
+msgstr "आपका कार्ट"
+
+msgid "Update"
+msgstr "अपडेट करें"
+
+msgid "Remove"
+msgstr "हटाएं"
+
+msgid "Subtotal"
+msgstr "सबटोटल"
+
+msgid "Proceed to Checkout"
+msgstr "चेकआउट पर जाएं"
+
+msgid "Add more items"
+msgstr "और आइटम जोड़ें"
+
+msgid "Your cart is empty."
+msgstr "आपका कार्ट खाली है।"
+
+msgid "Browse menu"
+msgstr "मेनू देखें"
+
+msgid "₹%(price)s each"
+msgstr "₹%(price)s प्रत्येक"
+
+msgid "Contact"
+msgstr "संपर्क"
+
+msgid "Get in touch"
+msgstr "संपर्क करें"
+
+msgid "Contact us"
+msgstr "हमसे संपर्क करें"
+
+msgid ""
+"Questions about reservations, catering, feedback, or anything else — we "
+"usually reply within a few hours during service."
+msgstr ""
+"आरक्षण, केटरिंग, फीडबैक या किसी अन्य बात के बारे में सवाल — हम सेवा के दौरान"
+" आमतौर पर कुछ घंटों में जवाब देते हैं।"
+
+msgid "Visit & call"
+msgstr "आएं और कॉल करें"
+
+msgid "Follow"
+msgstr "फॉलो करें"
+
+msgid "Instagram"
+msgstr "इंस्टाग्राम"
+
+msgid "Facebook"
+msgstr "फेसबुक"
+
+msgid "WhatsApp"
+msgstr "व्हाट्सएप"
+
+msgid "WhatsApp us"
+msgstr "हमें व्हाट्सएप करें"
+
+msgid "Book a table instead"
+msgstr "इसके बजाय टेबल बुक करें"
+
+msgid "Send a message"
+msgstr "संदेश भेजें"
+
+msgid "Name"
+msgstr "नाम"
+
+msgid "Subject"
+msgstr "विषय"
+
+msgid "Send message"
+msgstr "संदेश भेजें"
+
+msgid "Find us"
+msgstr "हमें खोजें"
+
+msgid "On the map"
+msgstr "नक्शे पर"
+
+msgid "Restaurant location map"
+msgstr "रेस्टोरेंट का स्थान नक्शा"
+
+msgid "Open in Google Maps"
+msgstr "गूगल मैप्स में खोलें"
+
+msgid "Contact %(SITE_NAME)s — address, hours, phone, and enquiry form."
+msgstr "%(SITE_NAME)s से संपर्क करें — पता, समय, फ़ोन और पूछताछ फॉर्म।"
+
+msgid "Message sent"
+msgstr "संदेश भेजा गया"
+
+msgid "We’ve got your message"
+msgstr "हमें आपका संदेश मिल गया है"
+
+msgid ""
+"Thanks for writing in. A confirmation has been sent to your email, and our "
+"team will reply soon. For urgent reservations, call %(phone)s or book "
+"online."
+msgstr ""
+"लिखने के लिए धन्यवाद। आपके ईमेल पर एक पुष्टिकरण भेजा गया है, और हमारी टीम "
+"शीघ्र ही जवाब देगी। तत्काल आरक्षण के लिए %(phone)s पर कॉल करें या ऑनलाइन बुक"
+" करें।"
+
+msgid "About"
+msgstr "परिचय"
+
+msgid "About us"
+msgstr "हमारे बारे में"
+
+msgid ""
+"We opened our doors to create a dining room that feels like home — warm "
+"light, generous plates, and hospitality that remembers your name."
+msgstr ""
+"हमने ऐसा डाइनिंग रूम बनाने के लिए अपने दरवाज़े खोले जो घर जैसा महसूस हो — "
+"गर्म रोशनी, भरपूर थालियां, और ऐसा आतिथ्य जो आपका नाम याद रखता है।"
+
+msgid "Our story"
+msgstr "हमारी कहानी"
+
+msgid "Family recipes, modern service"
+msgstr "पारिवारिक रेसिपी, आधुनिक सेवा"
+
+msgid ""
+"Our kitchen blends North Indian comfort with everyday favourites — pizzas, "
+"pastas, Chinese classics, and dessert trays for celebrations. Local produce "
+"and day-fresh breads keep the menu honest."
+msgstr ""
+"हमारी रसोई उत्तर भारतीय स्वाद को रोज़मर्रा के पसंदीदा व्यंजनों के साथ मिलाती"
+" है — पिज़्ज़ा, पास्ता, चाइनीज़ क्लासिक्स, और उत्सवों के लिए डेज़र्ट ट्रे। "
+"स्थानीय उत्पाद और ताज़ी ब्रेड मेनू को असली बनाए रखते हैं।"
+
+msgid "Hours:"
+msgstr "समय:"
+
+msgid "Address:"
+msgstr "पता:"
+
+msgid "Why dine with us"
+msgstr "हमारे साथ भोजन क्यों करें"
+
+msgid "What guests love"
+msgstr "मेहमानों को क्या पसंद है"
+
+msgid "Milestones"
+msgstr "उपलब्धियां"
+
+msgid "Our journey"
+msgstr "हमारी यात्रा"
+
+msgid "Blog"
+msgstr "ब्लॉग"
+
+msgid "Updates, events, and ordering tips"
+msgstr "अपडेट्स, आयोजन और ऑर्डर करने के टिप्स"
+
+msgid "New posts added regularly for SEO and helpful restaurant info."
+msgstr ""
+"SEO और उपयोगी रेस्टोरेंट जानकारी के लिए नियमित रूप से नई पोस्ट जोड़ी जाती "
+"हैं।"
+
+msgid "Read more"
+msgstr "और पढ़ें"
+
+msgid "FAQ"
+msgstr "सामान्य प्रश्न"
+
+msgid "Frequently asked questions"
+msgstr "अक्सर पूछे जाने वाले सवाल"
+
+msgid "Do I need an account to order?"
+msgstr "ऑर्डर करने के लिए क्या मुझे खाता बनाना ज़रूरी है?"
+
+msgid ""
+"Yes — creating an account lets you track orders, save addresses, and manage "
+"bookings."
+msgstr ""
+"हां — खाता बनाने से आप ऑर्डर ट्रैक कर सकते हैं, पते सहेज सकते हैं और बुकिंग "
+"प्रबंधित कर सकते हैं।"
+
+msgid "How do I reset my password?"
+msgstr "मैं अपना पासवर्ड कैसे रीसेट करूं?"
+
+msgid ""
+"Use the Forgot Password link on the login page. A reset email will be sent "
+"to your registered address."
+msgstr ""
+"लॉगिन पेज पर “Forgot Password” लिंक का उपयोग करें। आपके रजिस्टर्ड पते पर एक "
+"रीसेट ईमेल भेजा जाएगा।"
+
+msgid "Is Google login available?"
+msgstr "क्या गूगल लॉगिन उपलब्ध है?"
+
+msgid ""
+"Yes. When Google OAuth credentials are configured in the environment, the "
+"Google button appears on the login and register pages."
+msgstr ""
+"हां। जब एनवायरनमेंट में गूगल OAuth क्रेडेंशियल कॉन्फ़िगर किए जाते हैं, तो "
+"गूगल बटन लॉगिन और रजिस्टर पेजों पर दिखाई देता है।"
+
+msgid "Gallery"
+msgstr "गैलरी"
+
+msgid "Dining room & dishes"
+msgstr "डाइनिंग रूम और व्यंजन"
+
+msgid "A look inside our space and the plates we serve."
+msgstr "हमारी जगह और परोसे जाने वाले व्यंजनों की एक झलक।"
+
+msgid "All"
+msgstr "सभी"
+
+msgid "Dining room"
+msgstr "डाइनिंग रूम"
+
+msgid "Dishes"
+msgstr "व्यंजन"
+
+msgid "No images in this category yet."
+msgstr "इस श्रेणी में अभी तक कोई तस्वीर नहीं है।"
+
+msgid "Dining room and signature dish photography from %(SITE_NAME)s."
+msgstr "%(SITE_NAME)s की डाइनिंग रूम और खास व्यंजनों की तस्वीरें।"
+
+msgid "Family recipes, warm hospitality, and flavours that feel like home."
+msgstr "पारिवारिक रेसिपी, गर्मजोशी भरा आतिथ्य, और स्वाद जो घर जैसा महसूस हो।"
+
+msgid "Order Now"
+msgstr "अभी ऑर्डर करें"
+
+msgid "Reserve a Table"
+msgstr "टेबल आरक्षित करें"
+
+msgid "A family table in the heart of Pratapgarh"
+msgstr "प्रतापगढ़ के केंद्र में एक पारिवारिक टेबल"
+
+msgid ""
+"From tandoor classics to wood-fired pizzas, every plate is made to share — "
+"heat, spice, comfort, and celebration."
+msgstr ""
+"तंदूर क्लासिक्स से लेकर वुड-फायर्ड पिज़्ज़ा तक, हर थाली साथ बांटने के लिए "
+"बनाई जाती है — गर्माहट, मसाला, आराम और उत्सव।"
+
+msgid "Discover our kitchen"
+msgstr "हमारी रसोई को जानें"
+
+msgid "Years of hospitality"
+msgstr "आतिथ्य के वर्ष"
+
+msgid "Signature favourites"
+msgstr "खास पसंदीदा व्यंजन"
+
+msgid "Guest rating"
+msgstr "मेहमान रेटिंग"
+
+msgid "Live offers"
+msgstr "लाइव ऑफ़र"
+
+msgid "Save on favourites"
+msgstr "पसंदीदा व्यंजनों पर बचत करें"
+
+msgid "All offers"
+msgstr "सभी ऑफ़र"
+
+msgid "Tonight’s table"
+msgstr "आज रात की टेबल"
+
+msgid "Featured dishes"
+msgstr "खास व्यंजन"
+
+msgid "From our live menu."
+msgstr "हमारे लाइव मेनू से।"
+
+msgid "See the full menu"
+msgstr "पूरा मेनू देखें"
+
+msgid "Menu coming soon."
+msgstr "मेनू जल्द आ रहा है।"
+
+msgid "Today’s special"
+msgstr "आज का विशेष"
+
+msgid "Order the special"
+msgstr "स्पेशल ऑर्डर करें"
+
+msgid "Atmosphere"
+msgstr "माहौल"
+
+msgid "Inside the dining room"
+msgstr "डाइनिंग रूम के भीतर"
+
+msgid "View full gallery"
+msgstr "पूरी गैलरी देखें"
+
+msgid "From the pass"
+msgstr "रसोई की खिड़की से"
+
+msgid "The kitchen in motion"
+msgstr "चलती हुई रसोई"
+
+msgid "Kitchen ambience"
+msgstr "रसोई का माहौल"
+
+msgid "What diners say"
+msgstr "भोजनकर्ता क्या कहते हैं"
+
+msgid "All reviews"
+msgstr "सभी समीक्षाएं"
+
+msgid ""
+"“Every course felt intentional. The room is calm and service never rushes "
+"you.”"
+msgstr ""
+"“हर कोर्स सोच-समझ कर बनाया गया लगा। कमरा शांत है और सेवा कभी जल्दी नहीं "
+"करती।”"
+
+msgid ""
+"“Best butter chicken in town. We booked again before we left the table.”"
+msgstr ""
+"“शहर की सबसे अच्छी बटर चिकन। टेबल छोड़ने से पहले ही हमने फिर से बुकिंग कर "
+"ली।”"
+
+msgid ""
+"“Warm, family hospitality with generous plates. Perfect for celebrations.”"
+msgstr ""
+"“गर्मजोशी भरा पारिवारिक आतिथ्य और भरपूर थालियां। उत्सवों के लिए एकदम सही।”"
+
+msgid "Book your evening"
+msgstr "अपनी शाम बुक करें"
+
+msgid "Window seats, family tables, and weekend dinner slots."
+msgstr "खिड़की वाली सीटें, पारिवारिक टेबल, और वीकेंड डिनर स्लॉट।"
+
+msgid "Reserve a table"
+msgstr "टेबल आरक्षित करें"
+
+msgid "Join the table"
+msgstr "टेबल से जुड़ें"
+
+msgid "Offers, tasting nights, and seasonal specials — in your inbox."
+msgstr "ऑफ़र, टेस्टिंग नाइट्स, और मौसमी विशेष — आपके इनबॉक्स में।"
+
+msgid "you@email.com"
+msgstr "you@email.com"
+
+msgid "Notify me"
+msgstr "मुझे सूचित करें"
+
+msgid "%(pct)s% OFF"
+msgstr "%(pct)s% छूट"
+
+msgid "%(pct)s% off"
+msgstr "%(pct)s% छूट"
+
+msgid "%(pct)s% off · ₹%(price)s"
+msgstr "%(pct)s% छूट · ₹%(price)s"
+
+msgid "Fire, spice, and plating — a glimpse of service at %(name)s."
+msgstr "आग, मसाला, और प्लेटिंग — %(name)s में सेवा की एक झलक।"
+
+msgid "Offers"
+msgstr "ऑफ़र"
+
+msgid "Special offers"
+msgstr "विशेष ऑफ़र"
+
+msgid "Order with offers"
+msgstr "ऑफ़र के साथ ऑर्डर करें"
+
+msgid "Full menu"
+msgstr "पूरा मेनू"
+
+msgid "Biggest savings"
+msgstr "सबसे बड़ी बचत"
+
+msgid "Top deals today"
+msgstr "आज के टॉप डील्स"
+
+msgid "All discounts"
+msgstr "सभी छूट"
+
+msgid "Every offer on the menu"
+msgstr "मेनू पर हर ऑफ़र"
+
+msgid "VEG"
+msgstr "वेज"
+
+msgid "EGG"
+msgstr "एग"
+
+msgid "NON-VEG"
+msgstr "नॉन-वेज"
+
+msgid "Popular"
+msgstr "लोकप्रिय"
+
+msgid "Order now"
+msgstr "अभी ऑर्डर करें"
+
+msgid "No active offers right now."
+msgstr "अभी कोई सक्रिय ऑफ़र नहीं है।"
+
+msgid "Browse the full menu"
+msgstr "पूरा मेनू देखें"
+
+msgid "Offers pages"
+msgstr "ऑफ़र पेज"
+
+msgid "Previous"
+msgstr "पिछला"
+
+msgid "Next"
+msgstr "अगला"
+
+msgid ""
+"Limited-time discounts on pizzas, biryani, burgers, desserts and more at "
+"%(SITE_NAME)s."
+msgstr ""
+"%(SITE_NAME)s पर पिज़्ज़ा, बिरयानी, बर्गर, डेज़र्ट और बहुत कुछ पर सीमित समय "
+"की छूट।"
+
+msgid ""
+"%(counter)s dish on discount right now. Prices update automatically when you"
+" order."
+msgid_plural ""
+"%(counter)s dishes on discount right now. Prices update automatically when "
+"you order."
+msgstr[0] ""
+"अभी %(counter)s व्यंजन पर छूट है। ऑर्डर करते समय कीमतें स्वतः अपडेट हो जाती "
+"हैं।"
+msgstr[1] ""
+"अभी %(counter)s व्यंजनों पर छूट है। ऑर्डर करते समय कीमतें स्वतः अपडेट हो "
+"जाती हैं।"
+
+msgid "Page %(num)s of %(total)s"
+msgstr "पेज %(num)s / %(total)s"
+
+msgid "Guest Reviews"
+msgstr "मेहमान समीक्षाएं"
+
+msgid "Guest voices"
+msgstr "मेहमानों की आवाज़"
+
+msgid "Loved by families in Pratapgarh"
+msgstr "प्रतापगढ़ के परिवारों द्वारा पसंद किया गया"
+
+msgid ""
+"Real feedback from diners who’ve tasted our kitchen — from tandoor classics "
+"to weekend combos."
+msgstr ""
+"हमारी रसोई का स्वाद ले चुके भोजनकर्ताओं की असली प्रतिक्रिया — तंदूर "
+"क्लासिक्स से लेकर वीकेंड कॉम्बो तक।"
+
+msgid "Explore the menu"
+msgstr "मेनू देखें"
+
+msgid "5-star reviews"
+msgstr "5-स्टार समीक्षाएं"
+
+msgid "Would recommend"
+msgstr "सुझाव देंगे"
+
+msgid "Years serving"
+msgstr "सेवा के वर्ष"
+
+msgid "Spotlight"
+msgstr "स्पॉटलाइट"
+
+msgid "Featured praise"
+msgstr "खास प्रशंसा"
+
+msgid "All feedback"
+msgstr "सभी प्रतिक्रिया"
+
+msgid "Every guest review"
+msgstr "हर मेहमान समीक्षा"
+
+msgid "Ordered"
+msgstr "ऑर्डर किया गया"
+
+msgid "No reviews match this filter yet."
+msgstr "इस फ़िल्टर से मेल खाने वाली कोई समीक्षा नहीं है।"
+
+msgid "Show all reviews"
+msgstr "सभी समीक्षाएं दिखाएं"
+
+msgid "Reviews pages"
+msgstr "समीक्षा पेज"
+
+msgid "Your turn"
+msgstr "आपकी बारी"
+
+msgid "Dined with us recently?"
+msgstr "हाल ही में हमारे यहां भोजन किया?"
+
+msgid ""
+"Order a favourite dish and leave a review on its menu page — it helps other "
+"families discover what to try first."
+msgstr ""
+"अपना पसंदीदा व्यंजन ऑर्डर करें और उसके मेनू पेज पर समीक्षा छोड़ें — यह अन्य "
+"परिवारों को यह जानने में मदद करता है कि पहले क्या आज़माएं।"
+
+msgid ""
+"Read what diners say about %(SITE_NAME)s — ratings for butter chicken, "
+"biryani, pizzas, family meals, and more."
+msgstr ""
+"पढ़ें भोजनकर्ता %(SITE_NAME)s के बारे में क्या कहते हैं — बटर चिकन, बिरयानी,"
+" पिज़्ज़ा, फैमिली मील्स और बहुत कुछ की रेटिंग।"
+
+msgid "Average from %(counter)s review"
+msgid_plural "Average from %(counter)s reviews"
+msgstr[0] "%(counter)s समीक्षा का औसत"
+msgstr[1] "%(counter)s समीक्षाओं का औसत"
+
+msgid "%(rating)s out of 5"
+msgstr "5 में से %(rating)s"
+
+msgid "Menu"
+msgstr "मेनू"
+
+msgid "Back to menu"
+msgstr "मेनू पर वापस जाएं"
+
+msgid "Quantity"
+msgstr "मात्रा"
+
+msgid "Place Order"
+msgstr "ऑर्डर करें"
+
+msgid "Add to Cart"
+msgstr "कार्ट में जोड़ें"
+
+msgid "♥ Saved"
+msgstr "♥ सहेजा गया"
+
+msgid "♡ Wishlist"
+msgstr "♡ विशलिस्ट"
+
+msgid "Guest reviews"
+msgstr "मेहमान समीक्षाएं"
+
+msgid "No reviews yet — be the first."
+msgstr "अभी तक कोई समीक्षा नहीं है — पहले बनें।"
+
+msgid "Leave a review"
+msgstr "समीक्षा छोड़ें"
+
+msgid "Rating (1–5)"
+msgstr "रेटिंग (1–5)"
+
+msgid "Comment"
+msgstr "टिप्पणी"
+
+msgid "Submit review"
+msgstr "समीक्षा सबमिट करें"
+
+msgid "to leave a review."
+msgstr "समीक्षा छोड़ने के लिए।"
+
+msgid "%(mins)s min"
+msgstr "%(mins)s मिनट"
+
+msgid ""
+"Browse our full restaurant menu — starters, pizzas, Indian, Chinese, pasta, "
+"desserts and more."
+msgstr ""
+"हमारा पूरा रेस्टोरेंट मेनू देखें — स्टार्टर्स, पिज़्ज़ा, इंडियन, चाइनीज़, "
+"पास्ता, डेज़र्ट और बहुत कुछ।"
+
+msgid "Our menu"
+msgstr "हमारा मेनू"
+
+msgid "What we serve today"
+msgstr "आज हम क्या परोसते हैं"
+
+msgid ""
+"Everyday restaurant favourites — from starters and pizzas to Indian thalis, "
+"Chinese, pasta, drinks, and combos."
+msgstr ""
+"रोज़मर्रा के पसंदीदा व्यंजन — स्टार्टर्स और पिज़्ज़ा से लेकर इंडियन थाली, "
+"चाइनीज़, पास्ता, ड्रिंक्स, और कॉम्बो तक।"
+
+msgid "Search"
+msgstr "खोजें"
+
+msgid "Search dishes…"
+msgstr "व्यंजन खोजें…"
+
+msgid "Diet"
+msgstr "आहार"
+
+msgid "Veg"
+msgstr "वेज"
+
+msgid "Non-Veg"
+msgstr "नॉन-वेज"
+
+msgid "Egg"
+msgstr "एग"
+
+msgid "Sort"
+msgstr "क्रमबद्ध करें"
+
+msgid "Recommended"
+msgstr "अनुशंसित"
+
+msgid "Price: Low to High"
+msgstr "कीमत: कम से ज़्यादा"
+
+msgid "Price: High to Low"
+msgstr "कीमत: ज़्यादा से कम"
+
+msgid "Top rated"
+msgstr "टॉप रेटेड"
+
+msgid "Name A–Z"
+msgstr "नाम A–Z"
+
+msgid "Apply"
+msgstr "लागू करें"
+
+msgid "Order / View"
+msgstr "ऑर्डर / देखें"
+
+msgid "No dishes match your filters. Try clearing search or category."
+msgstr ""
+"आपके फ़िल्टर से मेल खाने वाला कोई व्यंजन नहीं है। खोज या श्रेणी साफ़ करके "
+"देखें।"
+
+msgid "Menu pages"
+msgstr "मेनू पेज"
+
+msgid "Prev"
+msgstr "पिछला"
+
+msgid "%(counter)s item available"
+msgid_plural "%(counter)s items available"
+msgstr[0] "%(counter)s आइटम उपलब्ध"
+msgstr[1] "%(counter)s आइटम उपलब्ध"
+
+msgid "Wishlist"
+msgstr "विशलिस्ट"
+
+msgid "Saved"
+msgstr "सहेजा गया"
+
+msgid "Your wishlist"
+msgstr "आपकी विशलिस्ट"
+
+msgid "No saved dishes yet."
+msgstr "अभी तक कोई सहेजा गया व्यंजन नहीं है।"
+
+msgid "Browse the menu"
+msgstr "मेनू देखें"
+
+msgid "Alerts"
+msgstr "अलर्ट"
+
+msgid "Mark all read"
+msgstr "सभी को पढ़ा हुआ चिह्नित करें"
+
+msgid "Open"
+msgstr "खुला"
+
+msgid "Read"
+msgstr "पढ़ा गया"
+
+msgid "No notifications yet. Place an order to see live updates here."
+msgstr "अभी तक कोई सूचना नहीं है। लाइव अपडेट देखने के लिए ऑर्डर करें।"
+
+msgid "Checkout"
+msgstr "चेकआउट"
+
+msgid "Place your order"
+msgstr "अपना ऑर्डर करें"
+
+msgid "Fulfillment"
+msgstr "डिलीवरी विधि"
+
+msgid "Delivery address"
+msgstr "डिलीवरी पता"
+
+msgid "Saved address"
+msgstr "सहेजा गया पता"
+
+msgid "Special instructions"
+msgstr "विशेष निर्देश"
+
+msgid "Coupon"
+msgstr "कूपन"
+
+msgid "Redeem for ₹1 discount per point."
+msgstr "प्रति पॉइंट ₹1 की छूट के लिए भुनाएं।"
+
+msgid "Payment"
+msgstr "भुगतान"
+
+msgid "Confirm & Place Order"
+msgstr "पुष्टि करें और ऑर्डर करें"
+
+msgid "Your items"
+msgstr "आपके आइटम"
+
+msgid "Delivery"
+msgstr "डिलीवरी"
+
+msgid "Total"
+msgstr "कुल"
+
+msgid "Free delivery on orders above ₹%(amount)s."
+msgstr "₹%(amount)s से ऊपर के ऑर्डर पर मुफ़्त डिलीवरी।"
+
+msgid "Redeem loyalty points (%(points)s available)"
+msgstr "लॉयल्टी पॉइंट्स भुनाएं (%(points)s उपलब्ध)"
+
+msgid "Qty %(qty)s · ₹%(price)s each"
+msgstr "मात्रा %(qty)s · ₹%(price)s प्रत्येक"
+
+msgid "Order Confirmed"
+msgstr "ऑर्डर की पुष्टि हुई"
+
+msgid "We got your order!"
+msgstr "हमें आपका ऑर्डर मिल गया है!"
+
+msgid "Kitchen is working on your order"
+msgstr "रसोई आपके ऑर्डर पर काम कर रही है"
+
+msgid "Order summary"
+msgstr "ऑर्डर सारांश"
+
+msgid "Payment:"
+msgstr "भुगतान:"
+
+msgid "Razorpay Payment ID:"
+msgstr "रेज़रपे पेमेंट आईडी:"
+
+msgid "Deliver to:"
+msgstr "डिलीवरी पता:"
+
+msgid "Track Order"
+msgstr "ऑर्डर ट्रैक करें"
+
+msgid "View Notifications"
+msgstr "सूचनाएं देखें"
+
+msgid "WhatsApp updates"
+msgstr "व्हाट्सएप अपडेट"
+
+msgid "Receipt"
+msgstr "रसीद"
+
+msgid "Order more"
+msgstr "और ऑर्डर करें"
+
+msgid "Order %(num)s"
+msgstr "ऑर्डर %(num)s"
+
+msgid ""
+"Thank you, %(name)s. We’re preparing your food now — just like on Zomato & "
+"Swiggy, you’ll get live updates in Notifications."
+msgstr ""
+"धन्यवाद, %(name)s। हम अभी आपका खाना तैयार कर रहे हैं — ज़ोमैटो और स्विगी की "
+"तरह ही, आपको सूचनाओं में लाइव अपडेट मिलेंगे।"
+
+msgid "Order Online"
+msgstr "ऑनलाइन ऑर्डर करें"
+
+msgid "Cravings, delivered fast"
+msgstr "आपकी पसंद, तेज़ी से डिलीवर"
+
+msgid ""
+"Pick from today’s specials, stack your cart, and checkout in minutes — cash "
+"on delivery or Razorpay online payment."
+msgstr ""
+"आज के स्पेशल में से चुनें, अपना कार्ट भरें, और मिनटों में चेकआउट करें — कैश "
+"ऑन डिलीवरी या रेज़रपे ऑनलाइन पेमेंट।"
+
+msgid "Browse full menu"
+msgstr "पूरा मेनू देखें"
+
+msgid "View all offers"
+msgstr "सभी ऑफ़र देखें"
+
+msgid "Order & save"
+msgstr "ऑर्डर करें और बचाएं"
+
+msgid "No specials right now."
+msgstr "अभी कोई स्पेशल नहीं है।"
+
+msgid "Guest favourites"
+msgstr "मेहमानों के पसंदीदा"
+
+msgid "Popular to order"
+msgstr "ऑर्डर करने के लिए लोकप्रिय"
+
+msgid "Ready to eat?"
+msgstr "खाने के लिए तैयार हैं?"
+
+msgid "Build your order"
+msgstr "अपना ऑर्डर बनाएं"
+
+msgid "Explore the full menu or jump back to active discounts anytime."
+msgstr "पूरा मेनू देखें या कभी भी सक्रिय छूट पर वापस जाएं।"
+
+msgid "View cart"
+msgstr "कार्ट देखें"
+
+msgid ""
+"Order food online from %(SITE_NAME)s — special offers, combos, and popular "
+"dishes delivered to your door."
+msgstr ""
+"%(SITE_NAME)s से ऑनलाइन खाना ऑर्डर करें — विशेष ऑफ़र, कॉम्बो, और लोकप्रिय "
+"व्यंजन आपके दरवाज़े तक पहुंचाए जाते हैं।"
+
+msgid "See all %(counter)s offer"
+msgid_plural "See all %(counter)s offers"
+msgstr[0] "सभी %(counter)s ऑफ़र देखें"
+msgstr[1] "सभी %(counter)s ऑफ़र देखें"
+
+msgid "My Orders"
+msgstr "मेरे ऑर्डर"
+
+msgid "Orders"
+msgstr "ऑर्डर"
+
+msgid "My orders"
+msgstr "मेरे ऑर्डर"
+
+msgid "ETA"
+msgstr "अनुमानित समय"
+
+msgid "Pay now"
+msgstr "अभी भुगतान करें"
+
+msgid "Track"
+msgstr "ट्रैक करें"
+
+msgid "Order again"
+msgstr "फिर से ऑर्डर करें"
+
+msgid "No orders yet."
+msgstr "अभी तक कोई ऑर्डर नहीं है।"
+
+msgid "Pay for order"
+msgstr "ऑर्डर का भुगतान करें"
+
+msgid "Online payment"
+msgstr "ऑनलाइन भुगतान"
+
+msgid "Pay securely"
+msgstr "सुरक्षित रूप से भुगतान करें"
+
+msgid "Order"
+msgstr "ऑर्डर"
+
+msgid "Amount due"
+msgstr "देय राशि"
+
+msgid ""
+"Razorpay test keys are not configured. Use demo payment for local testing, "
+"or add RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET in .env."
+msgstr ""
+"रेज़रपे टेस्ट कीज़ कॉन्फ़िगर नहीं की गई हैं। लोकल टेस्टिंग के लिए डेमो "
+"पेमेंट का उपयोग करें, या .env में RAZORPAY_KEY_ID और RAZORPAY_KEY_SECRET "
+"जोड़ें।"
+
+msgid "Complete demo payment"
+msgstr "डेमो भुगतान पूरा करें"
+
+msgid "How to pay in test mode"
+msgstr "टेस्ट मोड में भुगतान कैसे करें"
+
+msgid "Open payment methods"
+msgstr "भुगतान विधियां खोलें"
+
+msgid "Complete test payment (skip Razorpay)"
+msgstr "टेस्ट भुगतान पूरा करें (रेज़रपे को स्किप करें)"
+
+msgid "Back to my orders"
+msgstr "मेरे ऑर्डर पर वापस जाएं"
+
+msgid "If you see <strong>UPI</strong>: use ID <code>success@razorpay</code>"
+msgstr ""
+"यदि आपको <strong>UPI</strong> दिखे: आईडी <code>success@razorpay</code> का "
+"उपयोग करें"
+
+msgid ""
+"If UPI is missing: use <strong>Netbanking</strong> → pick any bank → click "
+"<strong>Success</strong> on the mock bank page"
+msgstr ""
+"यदि UPI उपलब्ध नहीं है: <strong>Netbanking</strong> का उपयोग करें → कोई भी "
+"बैंक चुनें → मॉक बैंक पेज पर <strong>Success</strong> पर क्लिक करें"
+
+msgid ""
+"Avoid <strong>Cards</strong> for now (your account blocks international / "
+"may block cards)"
+msgstr ""
+"अभी के लिए <strong>Cards</strong> से बचें (आपका खाता इंटरनेशनल कार्ड ब्लॉक "
+"करता है / कार्ड ब्लॉक कर सकता है)"
+
+msgid ""
+"To turn on UPI in Razorpay: Dashboard → <strong>Account & Settings</strong> "
+"→ <strong>Payment methods</strong> → enable <strong>UPI</strong> (keep Test "
+"Mode ON)."
+msgstr ""
+"रेज़रपे में UPI चालू करने के लिए: Dashboard → <strong>Account & "
+"Settings</strong> → <strong>Payment methods</strong> → <strong>UPI</strong> "
+"सक्षम करें (Test Mode ON रखें)।"
+
+msgid "Pay ₹%(amount)s with Razorpay"
+msgstr "रेज़रपे से ₹%(amount)s का भुगतान करें"
+
+msgid "Dev-only bypass while <code>DEBUG=True</code>. Hidden in production."
+msgstr ""
+"केवल डेव के लिए बायपास जब <code>DEBUG=True</code> हो। प्रोडक्शन में छिपा "
+"रहता है।"
+
+msgid "Print"
+msgstr "प्रिंट करें"
+
+msgid "Placed at:"
+msgstr "ऑर्डर किया गया:"
+
+msgid "Customer"
+msgstr "ग्राहक"
+
+msgid "Email:"
+msgstr "ईमेल:"
+
+msgid "Items"
+msgstr "आइटम"
+
+msgid "Discount"
+msgstr "छूट"
+
+msgid "Delivery & Payment"
+msgstr "डिलीवरी और भुगतान"
+
+msgid "Fulfillment:"
+msgstr "डिलीवरी विधि:"
+
+msgid "Live tracking"
+msgstr "लाइव ट्रैकिंग"
+
+msgid "This order was cancelled."
+msgstr "यह ऑर्डर रद्द कर दिया गया था।"
+
+msgid "Payment received. Kitchen is working on your order."
+msgstr "भुगतान प्राप्त हुआ। रसोई आपके ऑर्डर पर काम कर रही है।"
+
+msgid "Ready for pickup around"
+msgstr "लगभग इस समय तक पिकअप के लिए तैयार"
+
+msgid "Estimated delivery around"
+msgstr "अनुमानित डिलीवरी लगभग"
+
+msgid "Times are approximate based on kitchen prep."
+msgstr "समय रसोई की तैयारी के आधार पर अनुमानित है।"
+
+msgid "In progress right now"
+msgstr "अभी प्रगति पर है"
+
+msgid "Updates"
+msgstr "अपडेट"
+
+msgid "X"
+msgstr "X"
+
+msgid "Explore"
+msgstr "एक्सप्लोर करें"
+
+msgid "Reviews"
+msgstr "समीक्षाएं"
+
+msgid "Company"
+msgstr "कंपनी"
+
+msgid "Terms"
+msgstr "शर्तें"
+
+msgid "Privacy"
+msgstr "प्राइवेसी"
+
+msgid "Visit"
+msgstr "विज़िट करें"
+
+msgid "All rights reserved."
+msgstr "सर्वाधिकार सुरक्षित।"
+
+msgid "Home"
+msgstr "होम"
+
+msgid "Book Table"
+msgstr "टेबल बुक करें"
+
+msgid "Kitchen"
+msgstr "किचन"
+
+msgid "Logout"
+msgstr "लॉग आउट"
+
+msgid "Language switcher"
+msgstr "भाषा बदलें"
+
+msgid "LAN"
+msgstr "LAN"
+
+msgid "English"
+msgstr "English"
+
+msgid "Hindi"
+msgstr "हिन्दी"
+
+msgid "Toggle dark mode"
+msgstr "डार्क मोड टॉगल करें"
+
+msgid "Toggle navigation"
+msgstr "नेविगेशन टॉगल करें"

@@ -1,4 +1,5 @@
 {% load static i18n %}
+{% with ns=request.resolver_match.namespace|default:"" url=request.resolver_match.url_name|default:"" %}
 <header class="site-header">
   <nav class="navbar navbar-expand-xl site-nav">
     <div class="container-fluid site-nav__inner">
@@ -6,68 +7,84 @@
       {# —— Brand (left) —— #}
       <a class="navbar-brand brand-mark site-nav__brand" href="{% url 'home:index' %}" title="{{ SITE_NAME }}" aria-label="{{ SITE_NAME }}">
         <img class="brand-mark__logo" src="{% static 'images/brand/logo.png' %}" alt="" width="44" height="44">
-        <span class="brand-mark__text" aria-hidden="true">Shukla's Family Restaurant</span>
+        <span class="brand-mark__text">
+          <span class="brand-mark__name">Shukla's</span>
+          <span class="brand-mark__tag">Family Restaurant</span>
+        </span>
       </a>
 
       {# —— Desktop: center main links —— #}
       <ul class="navbar-nav site-nav__links site-nav__links--center d-none d-xl-flex">
-        <li class="nav-item"><a class="nav-link" href="{% url 'home:index' %}">Home</a></li>
-        <li class="nav-item"><a class="nav-link" href="{% url 'home:about' %}">About</a></li>
-        <li class="nav-item"><a class="nav-link" href="{% url 'menu:list' %}">Menu</a></li>
-        <li class="nav-item"><a class="nav-link" href="{% url 'home:offers' %}">Offers</a></li>
-        <li class="nav-item"><a class="nav-link" href="{% url 'home:gallery' %}">Gallery</a></li>
-        <li class="nav-item"><a class="nav-link" href="{% url 'home:reviews' %}">Reviews</a></li>
-        <li class="nav-item"><a class="nav-link" href="{% url 'home:blog' %}">Blog</a></li>
-        <li class="nav-item"><a class="nav-link" href="{% url 'bookings:book' %}">Book Table</a></li>
-        <li class="nav-item"><a class="nav-link" href="{% url 'orders:online' %}">Order</a></li>
-        <li class="nav-item"><a class="nav-link" href="{% url 'contact:contact' %}">Contact</a></li>
+        <li class="nav-item"><a class="nav-link{% if ns == 'home' and url == 'index' %} is-active{% endif %}" href="{% url 'home:index' %}">{% trans "Home" %}</a></li>
+        <li class="nav-item"><a class="nav-link{% if ns == 'home' and url == 'about' %} is-active{% endif %}" href="{% url 'home:about' %}">{% trans "About Us" %}</a></li>
+        <li class="nav-item"><a class="nav-link{% if ns == 'menu' and url != 'wishlist' %} is-active{% endif %}" href="{% url 'menu:list' %}">{% trans "Menu" %}</a></li>
+        <li class="nav-item"><a class="nav-link{% if ns == 'home' and url == 'gallery' %} is-active{% endif %}" href="{% url 'home:gallery' %}">{% trans "Gallery" %}</a></li>
+        <li class="nav-item"><a class="nav-link{% if ns == 'home' and url == 'offers' %} is-active{% endif %}" href="{% url 'home:offers' %}">{% trans "Offers" %}</a></li>
+        <li class="nav-item"><a class="nav-link{% if ns == 'home' and url == 'blog' or ns == 'home' and url == 'blog_post' %} is-active{% endif %}" href="{% url 'home:blog' %}">{% trans "Events" %}</a></li>
+        <li class="nav-item"><a class="nav-link{% if ns == 'contact' %} is-active{% endif %}" href="{% url 'contact:contact' %}">{% trans "Contact" %}</a></li>
       </ul>
 
-      {# —— Desktop: right account + utilities —— #}
+      {# —— Desktop: right actions —— #}
       <div class="site-nav__end d-none d-xl-flex">
-        <div class="nav-auth">
-          {% if user.is_authenticated %}
-            <a class="nav-auth__link" href="{% url 'orders:list' %}">Orders</a>
-            <a class="nav-auth__link" href="{% url 'menu:wishlist' %}">Wishlist</a>
-            {% if user.is_staff %}
-            <a class="nav-auth__link" href="{% url 'staff:kitchen' %}">Kitchen</a>
-            {% endif %}
-            <a class="nav-auth__link" href="{% url 'accounts:profile' %}">Profile</a>
-            <form method="post" action="{% url 'accounts:logout' %}" class="nav-auth__form">
-              {% csrf_token %}
-              <button type="submit" class="btn btn-outline-brand btn-sm nav-auth__logout">Logout</button>
-            </form>
-          {% else %}
-            <a class="nav-auth__link" href="{% url 'accounts:login' %}">Login</a>
-            <a class="btn btn-brand btn-sm" href="{% url 'accounts:register' %}">Register</a>
-          {% endif %}
-        </div>
+        <a class="btn btn-nav-reserve" href="{% url 'bookings:book' %}">
+          <i class="bi bi-calendar3" aria-hidden="true"></i>
+          {% trans "Reserve a Table" %}
+        </a>
 
         <div class="site-nav__utilities">
-          <div class="nav-language">
-            <form method="post" action="{% url 'set_language' %}" class="nav-language__form">
-              {% csrf_token %}
-              {% get_current_language as CURRENT_LANG %}
-              <select name="language" class="form-select form-select-sm nav-language__select" onchange="this.form.submit()" aria-label="Language switcher">
-                <option value="en" {% if CURRENT_LANG|slice:":2" == "en" %}selected{% endif %}>EN</option>
-                <option value="hi" {% if CURRENT_LANG|slice:":2" == "hi" %}selected{% endif %}>HI</option>
-              </select>
-              <input type="hidden" name="next" value="{{ request.path }}">
-            </form>
+          <div class="nav-language dropdown">
+            {% get_current_language as CURRENT_LANG %}
+            <button
+              type="button"
+              class="nav-language__btn dropdown-toggle"
+              data-bs-toggle="dropdown"
+              aria-expanded="false"
+              aria-label="{% trans "Language switcher" %}"
+            >{% trans "LAN" %}</button>
+            <ul class="dropdown-menu dropdown-menu-end nav-language__menu">
+              <li>
+                <form method="post" action="{% url 'set_language' %}" class="nav-language__form">
+                  {% csrf_token %}
+                  <input type="hidden" name="language" value="en">
+                  <input type="hidden" name="next" value="{{ request.path }}">
+                  <button type="submit" class="dropdown-item{% if CURRENT_LANG|slice:':2' == 'en' %} active{% endif %}">{% trans "English" %}</button>
+                </form>
+              </li>
+              <li>
+                <form method="post" action="{% url 'set_language' %}" class="nav-language__form">
+                  {% csrf_token %}
+                  <input type="hidden" name="language" value="hi">
+                  <input type="hidden" name="next" value="{{ request.path }}">
+                  <button type="submit" class="dropdown-item{% if CURRENT_LANG|slice:':2' == 'hi' %} active{% endif %}">{% trans "Hindi" %}</button>
+                </form>
+              </li>
+            </ul>
           </div>
 
           <div class="site-nav__tools">
             {% if user.is_authenticated %}
-            <a class="nav-icon-btn" href="{% url 'notifications:list' %}" aria-label="Notifications">
+            <a class="nav-icon-btn{% if ns == 'accounts' and url != 'login' and url != 'register' and url != 'logout' %} is-active{% endif %}" href="{% url 'accounts:profile' %}" aria-label="{% trans "Profile" %}">
+              <i class="bi bi-person"></i>
+            </a>
+            {% if user.is_staff %}
+            <a class="nav-icon-btn{% if ns == 'dashboard' %} is-active{% endif %}" href="{% url 'dashboard:owner' %}" aria-label="{% trans "Dashboard" %}">
+              <i class="bi bi-speedometer2"></i>
+            </a>
+            {% endif %}
+            <a class="nav-icon-btn{% if ns == 'notifications' %} is-active{% endif %}" href="{% url 'notifications:list' %}" aria-label="{% trans "Notifications" %}">
               <i class="bi bi-bell"></i>
               {% if unread_notifications %}<span class="nav-badge">{{ unread_notifications }}</span>{% endif %}
             </a>
-            <a class="nav-icon-btn" href="{% url 'cart:detail' %}" aria-label="Cart">
-              <i class="bi bi-bag"></i>
-              {% if cart_count %}<span class="nav-badge">{{ cart_count }}</span>{% endif %}
+            {% else %}
+            <a class="nav-icon-btn{% if ns == 'accounts' %} is-active{% endif %}" href="{% url 'accounts:login' %}" aria-label="{% trans "Login" %}">
+              <i class="bi bi-person"></i>
             </a>
             {% endif %}
-            <button type="button" class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">
+            <a class="nav-icon-btn{% if ns == 'cart' %} is-active{% endif %}" href="{% url 'cart:detail' %}" aria-label="{% trans "Cart" %}">
+              <i class="bi bi-bag"></i>
+              <span class="nav-badge">{{ cart_count|default:0 }}</span>
+            </a>
+            <button type="button" class="theme-toggle" id="themeToggle" aria-label="{% trans "Toggle dark mode" %}">
               <i class="bi bi-moon-stars" data-icon-dark></i>
               <i class="bi bi-sun d-none" data-icon-light></i>
             </button>
@@ -77,21 +94,24 @@
 
       {# —— Mobile tools + hamburger —— #}
       <div class="site-nav__mobile-tools d-xl-none">
+        <a class="nav-icon-btn" href="{% url 'bookings:book' %}" aria-label="{% trans "Reserve a Table" %}">
+          <i class="bi bi-calendar3"></i>
+        </a>
         {% if user.is_authenticated %}
-        <a class="nav-icon-btn" href="{% url 'notifications:list' %}" aria-label="Notifications">
+        <a class="nav-icon-btn{% if ns == 'notifications' %} is-active{% endif %}" href="{% url 'notifications:list' %}" aria-label="{% trans "Notifications" %}">
           <i class="bi bi-bell"></i>
           {% if unread_notifications %}<span class="nav-badge">{{ unread_notifications }}</span>{% endif %}
         </a>
-        <a class="nav-icon-btn" href="{% url 'cart:detail' %}" aria-label="Cart">
-          <i class="bi bi-bag"></i>
-          {% if cart_count %}<span class="nav-badge">{{ cart_count }}</span>{% endif %}
-        </a>
         {% endif %}
-        <button type="button" class="theme-toggle" id="themeToggleMobile" aria-label="Toggle dark mode">
+        <a class="nav-icon-btn{% if ns == 'cart' %} is-active{% endif %}" href="{% url 'cart:detail' %}" aria-label="{% trans "Cart" %}">
+          <i class="bi bi-bag"></i>
+          <span class="nav-badge">{{ cart_count|default:0 }}</span>
+        </a>
+        <button type="button" class="theme-toggle" id="themeToggleMobile" aria-label="{% trans "Toggle dark mode" %}">
           <i class="bi bi-moon-stars" data-icon-dark></i>
           <i class="bi bi-sun d-none" data-icon-light></i>
         </button>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#primaryNav" aria-controls="primaryNav" aria-expanded="false" aria-label="Toggle navigation">
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#primaryNav" aria-controls="primaryNav" aria-expanded="false" aria-label="{% trans "Toggle navigation" %}">
           <span class="navbar-toggler-icon"></span>
         </button>
       </div>
@@ -99,47 +119,65 @@
       {# —— Mobile menu (collapsed) —— #}
       <div class="collapse navbar-collapse site-nav__collapse d-xl-none" id="primaryNav">
         <ul class="navbar-nav site-nav__links">
-          <li class="nav-item"><a class="nav-link" href="{% url 'home:index' %}">Home</a></li>
-          <li class="nav-item"><a class="nav-link" href="{% url 'home:about' %}">About</a></li>
-          <li class="nav-item"><a class="nav-link" href="{% url 'menu:list' %}">Menu</a></li>
-          <li class="nav-item"><a class="nav-link" href="{% url 'home:offers' %}">Offers</a></li>
-          <li class="nav-item"><a class="nav-link" href="{% url 'home:gallery' %}">Gallery</a></li>
-          <li class="nav-item"><a class="nav-link" href="{% url 'home:reviews' %}">Reviews</a></li>
-          <li class="nav-item"><a class="nav-link" href="{% url 'home:blog' %}">Blog</a></li>
-          <li class="nav-item"><a class="nav-link" href="{% url 'bookings:book' %}">Book Table</a></li>
-          <li class="nav-item"><a class="nav-link" href="{% url 'orders:online' %}">Order</a></li>
-          <li class="nav-item"><a class="nav-link" href="{% url 'contact:contact' %}">Contact</a></li>
+          <li class="nav-item"><a class="nav-link{% if ns == 'home' and url == 'index' %} is-active{% endif %}" href="{% url 'home:index' %}">{% trans "Home" %}</a></li>
+          <li class="nav-item"><a class="nav-link{% if ns == 'home' and url == 'about' %} is-active{% endif %}" href="{% url 'home:about' %}">{% trans "About Us" %}</a></li>
+          <li class="nav-item"><a class="nav-link{% if ns == 'menu' and url != 'wishlist' %} is-active{% endif %}" href="{% url 'menu:list' %}">{% trans "Menu" %}</a></li>
+          <li class="nav-item"><a class="nav-link{% if ns == 'home' and url == 'gallery' %} is-active{% endif %}" href="{% url 'home:gallery' %}">{% trans "Gallery" %}</a></li>
+          <li class="nav-item"><a class="nav-link{% if ns == 'home' and url == 'offers' %} is-active{% endif %}" href="{% url 'home:offers' %}">{% trans "Offers" %}</a></li>
+          <li class="nav-item"><a class="nav-link{% if ns == 'home' and url == 'blog' or ns == 'home' and url == 'blog_post' %} is-active{% endif %}" href="{% url 'home:blog' %}">{% trans "Events" %}</a></li>
+          <li class="nav-item"><a class="nav-link{% if ns == 'contact' %} is-active{% endif %}" href="{% url 'contact:contact' %}">{% trans "Contact" %}</a></li>
+          <li class="nav-item"><a class="nav-link{% if ns == 'home' and url == 'reviews' %} is-active{% endif %}" href="{% url 'home:reviews' %}">{% trans "Reviews" %}</a></li>
+          <li class="nav-item"><a class="nav-link{% if ns == 'orders' and url == 'online' %} is-active{% endif %}" href="{% url 'orders:online' %}">{% trans "Order" %}</a></li>
+          <li class="nav-item"><a class="nav-link{% if ns == 'bookings' %} is-active{% endif %}" href="{% url 'bookings:book' %}">{% trans "Reserve a Table" %}</a></li>
         </ul>
 
         <div class="site-nav__end site-nav__end--mobile">
           <div class="nav-auth">
             {% if user.is_authenticated %}
-              <a class="nav-auth__link" href="{% url 'orders:list' %}">Orders</a>
-              <a class="nav-auth__link" href="{% url 'menu:wishlist' %}">Wishlist</a>
+              <a class="nav-auth__link{% if ns == 'orders' and url != 'online' %} is-active{% endif %}" href="{% url 'orders:list' %}">{% trans "Orders" %}</a>
+              <a class="nav-auth__link{% if ns == 'menu' and url == 'wishlist' %} is-active{% endif %}" href="{% url 'menu:wishlist' %}">{% trans "Wishlist" %}</a>
               {% if user.is_staff %}
-              <a class="nav-auth__link" href="{% url 'staff:kitchen' %}">Kitchen</a>
+              <a class="nav-auth__link{% if ns == 'staff' %} is-active{% endif %}" href="{% url 'staff:kitchen' %}">{% trans "Kitchen" %}</a>
+              <a class="nav-auth__link{% if ns == 'dashboard' %} is-active{% endif %}" href="{% url 'dashboard:owner' %}">{% trans "Dashboard" %}</a>
               {% endif %}
-              <a class="nav-auth__link" href="{% url 'accounts:profile' %}">Profile</a>
+              <a class="nav-auth__link{% if ns == 'accounts' and url != 'login' and url != 'register' and url != 'logout' %} is-active{% endif %}" href="{% url 'accounts:profile' %}">{% trans "Profile" %}</a>
               <form method="post" action="{% url 'accounts:logout' %}" class="nav-auth__form">
                 {% csrf_token %}
-                <button type="submit" class="btn btn-outline-brand btn-sm nav-auth__logout">Logout</button>
+                <button type="submit" class="btn btn-outline-brand btn-sm nav-auth__logout">{% trans "Logout" %}</button>
               </form>
             {% else %}
-              <a class="nav-auth__link" href="{% url 'accounts:login' %}">Login</a>
-              <a class="btn btn-brand btn-sm" href="{% url 'accounts:register' %}">Register</a>
+              <a class="nav-auth__link{% if ns == 'accounts' and url == 'login' %} is-active{% endif %}" href="{% url 'accounts:login' %}">{% trans "Login" %}</a>
+              <a class="btn btn-brand btn-sm" href="{% url 'accounts:register' %}">{% trans "Register" %}</a>
             {% endif %}
           </div>
 
-          <div class="nav-language">
-            <form method="post" action="{% url 'set_language' %}" class="nav-language__form">
-              {% csrf_token %}
-              {% get_current_language as CURRENT_LANG %}
-              <select name="language" class="form-select form-select-sm nav-language__select" onchange="this.form.submit()" aria-label="Language switcher">
-                <option value="en" {% if CURRENT_LANG|slice:":2" == "en" %}selected{% endif %}>EN</option>
-                <option value="hi" {% if CURRENT_LANG|slice:":2" == "hi" %}selected{% endif %}>HI</option>
-              </select>
-              <input type="hidden" name="next" value="{{ request.path }}">
-            </form>
+          <div class="nav-language dropdown">
+            {% get_current_language as CURRENT_LANG %}
+            <button
+              type="button"
+              class="nav-language__btn dropdown-toggle"
+              data-bs-toggle="dropdown"
+              aria-expanded="false"
+              aria-label="{% trans "Language switcher" %}"
+            >{% trans "LAN" %}</button>
+            <ul class="dropdown-menu nav-language__menu">
+              <li>
+                <form method="post" action="{% url 'set_language' %}" class="nav-language__form">
+                  {% csrf_token %}
+                  <input type="hidden" name="language" value="en">
+                  <input type="hidden" name="next" value="{{ request.path }}">
+                  <button type="submit" class="dropdown-item{% if CURRENT_LANG|slice:':2' == 'en' %} active{% endif %}">{% trans "English" %}</button>
+                </form>
+              </li>
+              <li>
+                <form method="post" action="{% url 'set_language' %}" class="nav-language__form">
+                  {% csrf_token %}
+                  <input type="hidden" name="language" value="hi">
+                  <input type="hidden" name="next" value="{{ request.path }}">
+                  <button type="submit" class="dropdown-item{% if CURRENT_LANG|slice:':2' == 'hi' %} active{% endif %}">{% trans "Hindi" %}</button>
+                </form>
+              </li>
+            </ul>
           </div>
         </div>
       </div>
@@ -147,3 +185,4 @@
     </div>
   </nav>
 </header>
+{% endwith %}

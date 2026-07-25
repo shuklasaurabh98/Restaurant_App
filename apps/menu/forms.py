@@ -20,3 +20,4 @@ class ReviewForm(forms.Form):
             }
         ),
     )
+    photo = forms.ImageField(required=False)

@@ -108,3 +108,34 @@ class Booking(models.Model):
             if self.booking_time == slot_time:
                 return label
         return self.booking_time.strftime("%I:%M %p")
+
+
+class DiningTable(models.Model):
+    """Physical table for QR dine-in ordering."""
+
+    number = models.CharField(max_length=20, unique=True)
+    seats = models.PositiveIntegerField(default=4)
+    qr_token = models.CharField(max_length=40, unique=True, db_index=True)
+    branch = models.ForeignKey(
+        "home.Branch",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="tables",
+    )
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["number"]
+
+    def __str__(self):
+        return f"Table {self.number}"
+
+    def save(self, *args, **kwargs):
+        if not self.qr_token:
+            self.qr_token = uuid.uuid4().hex[:16].upper()
+        super().save(*args, **kwargs)
+
+    def get_order_url_path(self) -> str:
+        return f"/t/{self.qr_token}/"

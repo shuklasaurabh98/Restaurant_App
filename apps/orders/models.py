@@ -33,6 +33,7 @@ class Order(models.Model):
     class FulfillmentType(models.TextChoices):
         DELIVERY = "delivery", "Delivery"
         PICKUP = "pickup", "Pickup"
+        DINE_IN = "dine_in", "Dine-in"
 
     order_number = models.CharField(max_length=20, unique=True, db_index=True)
     user = models.ForeignKey(
@@ -42,6 +43,25 @@ class Order(models.Model):
         null=True,
         blank=True,
     )
+    branch = models.ForeignKey(
+        "home.Branch",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="orders",
+    )
+    dining_table = models.ForeignKey(
+        "bookings.DiningTable",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="orders",
+    )
+    table_number = models.CharField(max_length=20, blank=True)
+    tip_amount = models.DecimalField(max_digits=10, decimal_places=2, default=Decimal("0.00"))
+    refund_amount = models.DecimalField(max_digits=10, decimal_places=2, default=Decimal("0.00"))
+    refunded_at = models.DateTimeField(null=True, blank=True)
+    group_order_code = models.CharField(max_length=20, blank=True, db_index=True)
     status = models.CharField(
         max_length=30,
         choices=Status.choices,
@@ -112,7 +132,10 @@ class Order(models.Model):
             (item.line_total for item in self.items.all()),
             Decimal("0.00"),
         )
-        fee = Decimal("0.00") if self.fulfillment_type == self.FulfillmentType.PICKUP else self.delivery_fee
+        fee = Decimal("0.00") if self.fulfillment_type in (
+            self.FulfillmentType.PICKUP,
+            self.FulfillmentType.DINE_IN,
+        ) else self.delivery_fee
         self.delivery_fee = fee
         discounted = (self.subtotal - self.discount_amount).quantize(Decimal("0.01"))
         if discounted < 0:
@@ -157,6 +180,30 @@ class Coupon(models.Model):
         if self.percent_off > 0:
             return (subtotal * self.percent_off / Decimal("100")).quantize(Decimal("0.01"))
         return min(self.amount_off, subtotal).quantize(Decimal("0.01"))
+
+
+class FlashDeal(models.Model):
+    """Timed happy-hour / flash offer shown on home + menu."""
+
+    title = models.CharField(max_length=120)
+    description = models.CharField(max_length=255, blank=True)
+    percent_off = models.DecimalField(max_digits=5, decimal_places=2, default=Decimal("10.00"))
+    starts_at = models.DateTimeField()
+    ends_at = models.DateTimeField()
+    is_active = models.BooleanField(default=True)
+    foods = models.ManyToManyField(Food, blank=True, related_name="flash_deals")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-starts_at"]
+
+    def __str__(self):
+        return self.title
+
+    @property
+    def is_live(self) -> bool:
+        now = timezone.now()
+        return self.is_active and self.starts_at <= now <= self.ends_at
 
 
 class OrderItem(models.Model):

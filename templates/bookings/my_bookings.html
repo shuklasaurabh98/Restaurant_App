@@ -1,16 +1,17 @@
 {% extends "base.html" %}
+{% load i18n %}
 
-{% block title %}My Bookings — {{ SITE_NAME }}{% endblock %}
+{% block title %}{% trans "My Bookings" %} — {{ SITE_NAME }}{% endblock %}
 
 {% block content %}
 <section class="page-hero page-hero--compact">
   <div class="container">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
       <div>
-        <p class="section-eyebrow">Reservations</p>
-        <h1 class="section-title mb-0">My bookings</h1>
+        <p class="section-eyebrow">{% trans "Reservations" %}</p>
+        <h1 class="section-title mb-0">{% trans "My bookings" %}</h1>
       </div>
-      <a href="{% url 'bookings:book' %}" class="btn btn-brand">Book a table</a>
+      <a href="{% url 'bookings:book' %}" class="btn btn-brand">{% trans "Book a table" %}</a>
     </div>
     {% for booking in bookings %}
     <div class="order-summary-card mb-3">
@@ -18,17 +19,17 @@
         <div>
           <strong>{{ booking.booking_number }}</strong>
           <div class="section-copy mb-0">
-            {{ booking.booking_date }} · {{ booking.time_slot_label }} · {{ booking.guests }} guests
+            {{ booking.booking_date }} · {{ booking.time_slot_label }} · {% blocktrans count counter=booking.guests %}{{ counter }} guest{% plural %}{{ counter }} guests{% endblocktrans %}
           </div>
         </div>
         <div class="text-end">
           <span class="badge-soft">{{ booking.get_status_display }}</span>
-          <div><a href="{% url 'bookings:detail' booking.booking_number %}" class="text-link">View</a></div>
+          <div><a href="{% url 'bookings:detail' booking.booking_number %}" class="text-link">{% trans "View" %}</a></div>
         </div>
       </div>
     </div>
     {% empty %}
-    <p class="section-copy">No bookings yet.</p>
+    <p class="section-copy">{% trans "No bookings yet." %}</p>
     {% endfor %}
   </div>
 </section>

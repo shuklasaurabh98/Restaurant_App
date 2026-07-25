@@ -48,9 +48,16 @@ class Food(models.Model):
         related_name="foods",
     )
     name = models.CharField(max_length=150)
+    name_hi = models.CharField(max_length=150, blank=True, help_text="Hindi dish name")
     slug = models.SlugField(max_length=170, unique=True)
     description = models.TextField(blank=True)
+    description_hi = models.TextField(blank=True, help_text="Hindi description")
     ingredients = models.TextField(blank=True)
+    allergens = models.CharField(
+        max_length=255,
+        blank=True,
+        help_text="Comma-separated: gluten, dairy, nuts, soy, egg, shellfish",
+    )
     price = models.DecimalField(max_digits=10, decimal_places=2)
     discount = models.DecimalField(
         max_digits=5,
@@ -63,6 +70,10 @@ class Food(models.Model):
         max_length=255,
         blank=True,
         help_text="Optional static path under static/, e.g. images/gallery/dish-pizza.jpg",
+    )
+    video_url = models.URLField(
+        blank=True,
+        help_text="Optional short reel / YouTube embed URL for video menu",
     )
     diet_type = models.CharField(
         max_length=20,
@@ -119,6 +130,22 @@ class Food(models.Model):
     def is_veg(self) -> bool:
         return self.diet_type == self.DietType.VEG
 
+    @property
+    def allergen_list(self) -> list[str]:
+        if not self.allergens:
+            return []
+        return [a.strip() for a in self.allergens.split(",") if a.strip()]
+
+    def localized_name(self, lang: str = "en") -> str:
+        if lang.startswith("hi") and self.name_hi:
+            return self.name_hi
+        return self.name
+
+    def localized_description(self, lang: str = "en") -> str:
+        if lang.startswith("hi") and self.description_hi:
+            return self.description_hi
+        return self.description
+
     def get_absolute_url(self):
         return reverse("menu:detail", kwargs={"slug": self.slug})
 
@@ -145,7 +172,14 @@ class Review(models.Model):
     )
     rating = models.PositiveSmallIntegerField(default=5)
     comment = models.TextField(max_length=800)
+    photo = models.ImageField(upload_to="reviews/%Y/%m/", blank=True, null=True)
     is_approved = models.BooleanField(default=True)
+    owner_reply = models.TextField(blank=True)
+    sentiment = models.CharField(
+        max_length=20,
+        blank=True,
+        help_text="positive / neutral / negative (AI-assisted)",
+    )
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

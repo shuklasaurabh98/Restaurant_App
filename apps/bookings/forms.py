@@ -34,16 +34,33 @@ class BookingForm(forms.ModelForm):
         )
         widgets = {
             "customer_name": forms.TextInput(
-                attrs={"class": "form-control", "placeholder": "Your full name"}
+                attrs={
+                    "class": "form-control",
+                    "placeholder": "e.g. Rahul Sharma",
+                    "autocomplete": "name",
+                }
             ),
             "email": forms.EmailInput(
-                attrs={"class": "form-control", "placeholder": "you@email.com"}
+                attrs={
+                    "class": "form-control",
+                    "placeholder": "e.g. rahul@email.com",
+                    "autocomplete": "email",
+                }
             ),
             "phone": forms.TextInput(
-                attrs={"class": "form-control", "placeholder": "+91 …"}
+                attrs={
+                    "class": "form-control",
+                    "placeholder": "e.g. +91 98765 43210",
+                    "autocomplete": "tel",
+                }
             ),
             "guests": forms.NumberInput(
-                attrs={"class": "form-control", "min": 1, "max": 20}
+                attrs={
+                    "class": "form-control",
+                    "min": 1,
+                    "max": 20,
+                    "placeholder": "e.g. 2",
+                }
             ),
             "booking_date": forms.DateInput(
                 attrs={
@@ -61,7 +78,7 @@ class BookingForm(forms.ModelForm):
                 attrs={
                     "class": "form-control",
                     "rows": 3,
-                    "placeholder": "High chair, cake, quiet corner… (optional)",
+                    "placeholder": "e.g. High chair, cake, quiet corner… (optional)",
                 }
             ),
         }
@@ -78,7 +95,6 @@ class BookingForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.user = user
         self.slot_availability = []
-        self.fields["guests"].initial = 2
         today = date.today().isoformat()
         self.fields["booking_date"].widget.attrs["min"] = today
         self.fields["booking_date"].widget.attrs["data-min-date"] = today
@@ -89,12 +105,16 @@ class BookingForm(forms.ModelForm):
             "%d.%m.%Y",
         ]
 
-        if user and user.is_authenticated:
-            self.fields["customer_name"].initial = (
-                user.get_full_name() or getattr(user, "display_name", "") or ""
-            )
-            self.fields["email"].initial = user.email
-            self.fields["phone"].initial = user.phone or ""
+        # Use placeholders only — do not pre-fill name/email/phone/guests.
+        if not self.is_bound:
+            self.fields["customer_name"].initial = ""
+            self.fields["email"].initial = ""
+            self.fields["phone"].initial = ""
+            self.fields["guests"].initial = None
+            self.initial["customer_name"] = ""
+            self.initial["email"] = ""
+            self.initial["phone"] = ""
+            self.initial["guests"] = None
 
         selected_date = self._resolve_selected_date()
         self._apply_slot_choices(selected_date)

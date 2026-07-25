@@ -1,17 +1,18 @@
 {% extends "base.html" %}
+{% load i18n %}
 
-{% block title %}Book a Table — {{ SITE_NAME }}{% endblock %}
-{% block meta_description %}Reserve a table at {{ SITE_NAME }}. Choose date, time slot, guests, and seating preference.{% endblock %}
+{% block title %}{% trans "Book a Table" %} — {{ SITE_NAME }}{% endblock %}
+{% block meta_description %}{% blocktrans %}Reserve a table at {{ SITE_NAME }}. Choose date, time slot, guests, and seating preference.{% endblocktrans %}{% endblock %}
 
 {% block content %}
 <section class="page-hero page-hero--compact">
   <div class="container">
     <div class="row g-4 align-items-start">
       <div class="col-lg-5">
-        <p class="section-eyebrow">Reservations</p>
-        <h1 class="section-title">Book a table</h1>
+        <p class="section-eyebrow">{% trans "Reservations" %}</p>
+        <h1 class="section-title">{% trans "Book a table" %}</h1>
         <p class="section-copy">
-          Pick a date, choose a time slot, and tell us how many guests. We’ll confirm your booking shortly.
+          {% trans "Pick a date, choose a time slot, and tell us how many guests. We’ll confirm your booking shortly." %}
         </p>
         <ul class="footer-contact mb-4">
           <li><i class="bi bi-clock"></i> {{ SITE_HOURS }}</li>
@@ -19,7 +20,7 @@
           <li><i class="bi bi-geo-alt"></i> {{ SITE_ADDRESS }}</li>
         </ul>
         {% if user.is_authenticated %}
-        <a href="{% url 'bookings:my_bookings' %}" class="text-link">View my bookings <i class="bi bi-arrow-right"></i></a>
+        <a href="{% url 'bookings:my_bookings' %}" class="text-link">{% trans "View my bookings" %} <i class="bi bi-arrow-right"></i></a>
         {% endif %}
       </div>
       <div class="col-lg-7">
@@ -41,12 +42,12 @@
                 {% if form.guests.errors %}<div class="invalid-feedback d-block">{{ form.guests.errors }}</div>{% endif %}
               </div>
               <div class="col-md-6">
-                <label class="form-label" for="{{ form.email.id_for_label }}">Email</label>
+                <label class="form-label" for="{{ form.email.id_for_label }}">{% trans "Email" %}</label>
                 {{ form.email }}
                 {% if form.email.errors %}<div class="invalid-feedback d-block">{{ form.email.errors }}</div>{% endif %}
               </div>
               <div class="col-md-6">
-                <label class="form-label" for="{{ form.phone.id_for_label }}">Phone</label>
+                <label class="form-label" for="{{ form.phone.id_for_label }}">{% trans "Phone" %}</label>
                 {{ form.phone }}
                 {% if form.phone.errors %}<div class="invalid-feedback d-block">{{ form.phone.errors }}</div>{% endif %}
               </div>
@@ -54,18 +55,18 @@
                 <label class="form-label" for="{{ form.booking_date.id_for_label }}">{{ form.booking_date.label }}</label>
                 <div class="date-picker-wrap">
                   {{ form.booking_date }}
-                  <button type="button" class="date-picker-btn" id="openBookingCalendar" aria-label="Open calendar">
+                  <button type="button" class="date-picker-btn" id="openBookingCalendar" aria-label="{% trans "Open calendar" %}">
                     <i class="bi bi-calendar3"></i>
                   </button>
                 </div>
-                <div class="form-text">Type numbers only — slashes appear automatically (<strong>dd/mm/yyyy</strong>). Or use the calendar icon.</div>
+                <div class="form-text">{% blocktrans %}Type numbers only — slashes appear automatically (<strong>dd/mm/yyyy</strong>). Or use the calendar icon.{% endblocktrans %}</div>
                 {% if form.booking_date.errors %}<div class="invalid-feedback d-block">{{ form.booking_date.errors }}</div>{% endif %}
               </div>
               <div class="col-md-6">
                 <label class="form-label" for="{{ form.booking_time.id_for_label }}">{{ form.booking_time.label }}</label>
                 {{ form.booking_time }}
                 {% if form.booking_time.errors %}<div class="invalid-feedback d-block">{{ form.booking_time.errors }}</div>{% endif %}
-                <div class="form-text">Slots show remaining tables for the date you pick (max 4 per slot).</div>
+                <div class="form-text">{% trans "Slots show remaining tables for the date you pick (max 4 per slot)." %}</div>
               </div>
               <div class="col-md-6">
                 <label class="form-label" for="{{ form.table_type.id_for_label }}">{{ form.table_type.label }}</label>
@@ -80,7 +81,7 @@
                 {{ form.special_request }}
               </div>
             </div>
-            <button type="submit" class="btn btn-brand btn-lg w-100 mt-4">Request Table Booking</button>
+            <button type="submit" class="btn btn-brand btn-lg w-100 mt-4">{% trans "Request Table Booking" %}</button>
           </form>
         </div>
       </div>
@@ -100,13 +101,17 @@
   .date-picker-wrap .date-picker-alt {
     padding-right: 3rem;
   }
-  /* Make dd/mm/yyyy placeholder clearly visible in light + dark mode */
+  /* Make all booking field placeholders clearly visible */
+  .booking-form-card .form-control::placeholder,
+  .booking-form-card textarea.form-control::placeholder,
   .date-picker-wrap .date-picker-alt::placeholder,
   .date-picker-wrap input::placeholder {
-    color: #c9b896 !important;
+    color: #d4c4a0 !important;
     opacity: 1 !important;
     font-weight: 500;
   }
+  html[data-theme="light"] .booking-form-card .form-control::placeholder,
+  html[data-theme="light"] .booking-form-card textarea.form-control::placeholder,
   html[data-theme="light"] .date-picker-wrap .date-picker-alt::placeholder,
   html[data-theme="light"] .date-picker-wrap input::placeholder {
     color: #6b5a3a !important;

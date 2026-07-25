@@ -23,6 +23,13 @@ class CartDetailView(TemplateView):
         context["cart"] = cart
         context["items"] = items
         context["subtotal"] = cart.subtotal
+        import secrets
+
+        if not self.request.session.get("group_order_code"):
+            self.request.session["group_order_code"] = secrets.token_hex(4).upper()
+        if self.request.GET.get("group"):
+            self.request.session["group_order_code"] = self.request.GET.get("group")[:20]
+        context["group_code"] = self.request.session.get("group_order_code")
         return context
 
 

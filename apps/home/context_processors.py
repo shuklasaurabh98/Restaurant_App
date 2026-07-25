@@ -15,4 +15,5 @@ def site_settings(request):
         "SITE_FACEBOOK": getattr(settings, "SITE_FACEBOOK", ""),
         "SITE_TWITTER": getattr(settings, "SITE_TWITTER", ""),
         "SITE_WHATSAPP": getattr(settings, "SITE_WHATSAPP", ""),
+        "ELEVENLABS_AGENT_ID": getattr(settings, "ELEVENLABS_AGENT_ID", ""),
     }

@@ -1,22 +1,22 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static i18n %}
 
-{% block title %}Guest Reviews — {{ SITE_NAME }}{% endblock %}
-{% block meta_description %}Read what diners say about {{ SITE_NAME }} — ratings for butter chicken, biryani, pizzas, family meals, and more.{% endblock %}
+{% block title %}{% trans "Guest Reviews" %} — {{ SITE_NAME }}{% endblock %}
+{% block meta_description %}{% blocktrans %}Read what diners say about {{ SITE_NAME }} — ratings for butter chicken, biryani, pizzas, family meals, and more.{% endblocktrans %}{% endblock %}
 {% block body_class %}page-reviews{% endblock %}
 
 {% block content %}
 <section class="reviews-hero">
   <div class="container reviews-hero__inner">
     <div class="reviews-hero__copy">
-      <p class="section-eyebrow">Guest voices</p>
-      <h1 class="section-title">Loved by families in Pratapgarh</h1>
+      <p class="section-eyebrow">{% trans "Guest voices" %}</p>
+      <h1 class="section-title">{% trans "Loved by families in Pratapgarh" %}</h1>
       <p class="section-copy">
-        Real feedback from diners who’ve tasted our kitchen — from tandoor classics to weekend combos.
+        {% trans "Real feedback from diners who’ve tasted our kitchen — from tandoor classics to weekend combos." %}
       </p>
       <div class="reviews-hero__actions">
-        <a href="{% url 'menu:list' %}" class="btn btn-brand btn-lg">Explore the menu</a>
-        <a href="{% url 'bookings:book' %}" class="btn btn-outline-brand btn-lg">Book a table</a>
+        <a href="{% url 'menu:list' %}" class="btn btn-brand btn-lg">{% trans "Explore the menu" %}</a>
+        <a href="{% url 'bookings:book' %}" class="btn btn-outline-brand btn-lg">{% trans "Book a table" %}</a>
       </div>
     </div>
     <div class="reviews-stats-panel">
@@ -27,20 +27,20 @@
           <i class="bi bi-star-fill"></i>
           {% endfor %}
         </div>
-        <span class="reviews-stats-panel__label">Average from {{ stats.total }} review{{ stats.total|pluralize }}</span>
+        <span class="reviews-stats-panel__label">{% blocktrans count counter=stats.total %}Average from {{ counter }} review{% plural %}Average from {{ counter }} reviews{% endblocktrans %}</span>
       </div>
       <div class="reviews-stats-panel__grid">
         <div class="reviews-stat-tile">
           <strong>{{ stats.five_star }}</strong>
-          <span>5-star reviews</span>
+          <span>{% trans "5-star reviews" %}</span>
         </div>
         <div class="reviews-stat-tile">
           <strong>{{ stats.recommend_pct }}%</strong>
-          <span>Would recommend</span>
+          <span>{% trans "Would recommend" %}</span>
         </div>
         <div class="reviews-stat-tile">
           <strong>12+</strong>
-          <span>Years serving</span>
+          <span>{% trans "Years serving" %}</span>
         </div>
       </div>
     </div>
@@ -51,8 +51,8 @@
 <section class="section pt-0">
   <div class="container">
     <div class="section-head mb-3">
-      <p class="section-eyebrow">Spotlight</p>
-      <h2 class="section-title mb-0">Featured praise</h2>
+      <p class="section-eyebrow">{% trans "Spotlight" %}</p>
+      <h2 class="section-title mb-0">{% trans "Featured praise" %}</h2>
     </div>
     <div class="row g-3 g-md-4">
       {% for review in featured_reviews %}
@@ -64,7 +64,7 @@
             </span>
             <div>
               <strong>{{ review.user.get_full_name|default:review.user.email }}</strong>
-              <div class="review-stars" aria-label="{{ review.rating }} out of 5">
+              <div class="review-stars" aria-label="{% blocktrans with rating=review.rating %}{{ rating }} out of 5{% endblocktrans %}">
                 {% for i in "12345" %}
                 <i class="bi {% if forloop.counter <= review.rating %}bi-star-fill{% else %}bi-star{% endif %}"></i>
                 {% endfor %}
@@ -104,8 +104,8 @@
   <div class="container">
     <div class="section-head d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
       <div>
-        <p class="section-eyebrow">All feedback</p>
-        <h2 class="section-title mb-0">Every guest review</h2>
+        <p class="section-eyebrow">{% trans "All feedback" %}</p>
+        <h2 class="section-title mb-0">{% trans "Every guest review" %}</h2>
       </div>
       <div class="gallery-filters reviews-filters">
         {% for filter in rating_filters %}
@@ -129,7 +129,7 @@
               <strong>{{ review.user.get_full_name|default:review.user.email }}</strong>
               <span>{{ review.created_at|date:"d M Y" }}</span>
             </div>
-            <div class="review-stars ms-auto" aria-label="{{ review.rating }} out of 5">
+            <div class="review-stars ms-auto" aria-label="{% blocktrans with rating=review.rating %}{{ rating }} out of 5{% endblocktrans %}">
               {% for i in "12345" %}
               <i class="bi {% if forloop.counter <= review.rating %}bi-star-fill{% else %}bi-star{% endif %}"></i>
               {% endfor %}
@@ -137,7 +137,7 @@
           </div>
           <p class="review-card__text">“{{ review.comment }}”</p>
           <div class="review-card__dish">
-            <span class="review-card__dish-label">Ordered</span>
+            <span class="review-card__dish-label">{% trans "Ordered" %}</span>
             <a href="{% url 'menu:detail' review.food.slug %}">{{ review.food.name }}</a>
             <span class="badge-soft">{{ review.food.category.name }}</span>
           </div>
@@ -146,27 +146,27 @@
       {% empty %}
       <div class="col-12">
         <div class="order-summary-card text-center py-5">
-          <p class="section-copy mb-3">No reviews match this filter yet.</p>
-          <a href="{% url 'home:reviews' %}" class="btn btn-outline-brand">Show all reviews</a>
+          <p class="section-copy mb-3">{% trans "No reviews match this filter yet." %}</p>
+          <a href="{% url 'home:reviews' %}" class="btn btn-outline-brand">{% trans "Show all reviews" %}</a>
         </div>
       </div>
       {% endfor %}
     </div>
 
     {% if page_obj.has_other_pages %}
-    <nav class="reviews-pagination mt-4" aria-label="Reviews pages">
+    <nav class="reviews-pagination mt-4" aria-label="{% trans "Reviews pages" %}">
       <ul class="pagination justify-content-center mb-0">
         {% if page_obj.has_previous %}
         <li class="page-item">
-          <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if active_rating %}&rating={{ active_rating }}{% endif %}">Previous</a>
+          <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if active_rating %}&rating={{ active_rating }}{% endif %}">{% trans "Previous" %}</a>
         </li>
         {% endif %}
         <li class="page-item disabled">
-          <span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+          <span class="page-link">{% blocktrans with num=page_obj.number total=page_obj.paginator.num_pages %}Page {{ num }} of {{ total }}{% endblocktrans %}</span>
         </li>
         {% if page_obj.has_next %}
         <li class="page-item">
-          <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if active_rating %}&rating={{ active_rating }}{% endif %}">Next</a>
+          <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if active_rating %}&rating={{ active_rating }}{% endif %}">{% trans "Next" %}</a>
         </li>
         {% endif %}
       </ul>
@@ -178,13 +178,13 @@
 <section class="section section-reviews-cta">
   <div class="container reviews-cta-panel">
     <div>
-      <p class="section-eyebrow">Your turn</p>
-      <h2 class="section-title mb-2">Dined with us recently?</h2>
-      <p class="section-copy mb-0">Order a favourite dish and leave a review on its menu page — it helps other families discover what to try first.</p>
+      <p class="section-eyebrow">{% trans "Your turn" %}</p>
+      <h2 class="section-title mb-2">{% trans "Dined with us recently?" %}</h2>
+      <p class="section-copy mb-0">{% trans "Order a favourite dish and leave a review on its menu page — it helps other families discover what to try first." %}</p>
     </div>
     <div class="d-flex flex-wrap gap-2">
-      <a href="{% url 'orders:online' %}" class="btn btn-brand btn-lg">Order now</a>
-      <a href="{% url 'menu:list' %}" class="btn btn-outline-brand btn-lg">Browse menu</a>
+      <a href="{% url 'orders:online' %}" class="btn btn-brand btn-lg">{% trans "Order now" %}</a>
+      <a href="{% url 'menu:list' %}" class="btn btn-outline-brand btn-lg">{% trans "Browse menu" %}</a>
     </div>
   </div>
 </section>

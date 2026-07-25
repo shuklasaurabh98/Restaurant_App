@@ -139,7 +139,10 @@ class OrderService:
         lines: list[tuple[Food, int]],
     ) -> Order:
         is_online = payment_method == Order.PaymentMethod.ONLINE
-        is_pickup = fulfillment_type == Order.FulfillmentType.PICKUP
+        is_pickup = fulfillment_type in (
+            Order.FulfillmentType.PICKUP,
+            Order.FulfillmentType.DINE_IN,
+        )
         if not is_pickup and not (delivery_address or "").strip():
             raise ValueError("Delivery address is required for delivery orders.")
 
@@ -155,6 +158,13 @@ class OrderService:
         eta_minutes = cls.PREP_MINUTES + (0 if is_pickup else cls.DELIVERY_MINUTES)
         fee = Decimal("0.00") if is_pickup else cls.DELIVERY_FEE
 
+        if fulfillment_type == Order.FulfillmentType.DINE_IN:
+            address_text = "Dine-in table"
+        elif is_pickup:
+            address_text = "Pickup at restaurant"
+        else:
+            address_text = delivery_address
+
         order = Order.objects.create(
             order_number=Order.generate_order_number(),
             user=user,
@@ -165,7 +175,7 @@ class OrderService:
             customer_name=customer_name,
             customer_phone=customer_phone,
             customer_email=customer_email or "",
-            delivery_address=delivery_address if not is_pickup else "Pickup at restaurant",
+            delivery_address=address_text,
             special_instructions=special_instructions,
             delivery_fee=fee,
             estimated_ready_at=timezone.now() + timedelta(minutes=eta_minutes),
@@ -345,6 +355,12 @@ class OrderService:
                 link=track_url,
                 notification_type="order",
             )
+            try:
+                from apps.orders.tasks import notify_order_status
+
+                notify_order_status.delay(order.id, status)
+            except Exception:
+                pass
         return order
 
     @staticmethod

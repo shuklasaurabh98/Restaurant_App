@@ -1,0 +1,305 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Owner dashboard" %} — {{ SITE_NAME }}{% endblock %}
+{% block body_class %}page-dashboard{% endblock %}
+
+{% block content %}
+<section class="owner-dash">
+  <div class="container owner-dash__inner">
+    <header class="owner-dash__hero animate-rise">
+      <div>
+        <p class="owner-dash__eyebrow">
+          <span class="owner-live" aria-hidden="true"></span>
+          {% trans "Live operations" %}
+        </p>
+        <h1 class="owner-dash__title">{% trans "Owner command center" %}</h1>
+        <p class="owner-dash__subtitle">
+          {% blocktrans with day=dashboard_today %}{{ day }} · revenue, bookings, payments & kitchen pulse{% endblocktrans %}
+        </p>
+        <p class="owner-dash__synced">
+          {% blocktrans with t=dashboard_now|time:"g:i A" %}Synced {{ t }}{% endblocktrans %}
+        </p>
+      </div>
+      <div class="owner-dash__actions">
+        <a href="{% url 'staff:kitchen' %}" class="owner-dash__action"><i class="bi bi-fire"></i> {% trans "Kitchen" %}</a>
+        <a href="{% url 'dashboard:inventory' %}" class="owner-dash__action"><i class="bi bi-box-seam"></i> {% trans "Inventory" %}</a>
+        <a href="{% url 'dashboard:qr_tables' %}" class="owner-dash__action"><i class="bi bi-qr-code"></i> {% trans "QR tables" %}</a>
+      </div>
+    </header>
+
+    <div class="owner-kpi-grid animate-rise">
+      <article class="owner-kpi" style="--i:0">
+        <span class="owner-kpi__icon"><i class="bi bi-currency-rupee"></i></span>
+        <div>
+          <strong>₹{{ revenue_today }}</strong>
+          <span>{% trans "Revenue today" %}</span>
+          <small>{% blocktrans with avg=avg_order_today %}Avg order ₹{{ avg }}{% endblocktrans %}</small>
+        </div>
+      </article>
+      <article class="owner-kpi" style="--i:1">
+        <span class="owner-kpi__icon"><i class="bi bi-bag-check"></i></span>
+        <div>
+          <strong>{{ orders_today }}</strong>
+          <span>{% trans "Orders today" %}</span>
+          <small>{% blocktrans with n=orders_week %}{{ n }} this week{% endblocktrans %}</small>
+        </div>
+      </article>
+      <article class="owner-kpi" style="--i:2">
+        <span class="owner-kpi__icon"><i class="bi bi-graph-up-arrow"></i></span>
+        <div>
+          <strong>₹{{ revenue_week }}</strong>
+          <span>{% trans "Revenue (7d)" %}</span>
+          {% if revenue_week_delta is not None %}
+          <small class="owner-delta{% if revenue_week_delta < 0 %} owner-delta--down{% elif revenue_week_delta > 0 %} owner-delta--up{% endif %}">
+            {% if revenue_week_delta > 0 %}+{% endif %}{{ revenue_week_delta }}% {% trans "vs prior week" %}
+          </small>
+          {% else %}
+          <small>{% blocktrans with avg=avg_order_week %}Avg order ₹{{ avg }}{% endblocktrans %}</small>
+          {% endif %}
+        </div>
+      </article>
+      <article class="owner-kpi" style="--i:3">
+        <span class="owner-kpi__icon"><i class="bi bi-people"></i></span>
+        <div>
+          <strong>{{ repeat_customers }}</strong>
+          <span>{% trans "Repeat customers" %}</span>
+          <small>{% trans "Ordered 2+ times (7d)" %}</small>
+        </div>
+      </article>
+      <article class="owner-kpi{% if pending_bookings %} owner-kpi--alert{% endif %}" style="--i:4">
+        <span class="owner-kpi__icon"><i class="bi bi-calendar2-check"></i></span>
+        <div>
+          <strong>{{ bookings_today }}</strong>
+          <span>{% trans "Bookings today" %}</span>
+          <small>{% blocktrans with n=pending_bookings %}{{ n }} pending action{% endblocktrans %}</small>
+        </div>
+      </article>
+      <article class="owner-kpi" style="--i:5">
+        <span class="owner-kpi__icon"><i class="bi bi-calendar-week"></i></span>
+        <div>
+          <strong>{{ bookings_next_7d }}</strong>
+          <span>{% trans "Bookings next 7d" %}</span>
+          <small>{% trans "Pending + approved" %}</small>
+        </div>
+      </article>
+      <article class="owner-kpi" style="--i:6">
+        <span class="owner-kpi__icon"><i class="bi bi-hourglass-split"></i></span>
+        <div>
+          <strong>{{ pending_bookings }}</strong>
+          <span>{% trans "Pending bookings" %}</span>
+          <small>{% trans "Needs kitchen / host" %}</small>
+        </div>
+      </article>
+      <article class="owner-kpi" style="--i:7">
+        <span class="owner-kpi__icon"><i class="bi bi-receipt"></i></span>
+        <div>
+          <strong>{{ orders_week }}</strong>
+          <span>{% trans "Orders (7d)" %}</span>
+          {% if orders_week_delta is not None %}
+          <small class="owner-delta{% if orders_week_delta < 0 %} owner-delta--down{% elif orders_week_delta > 0 %} owner-delta--up{% endif %}">
+            {% if orders_week_delta > 0 %}+{% endif %}{{ orders_week_delta }}% {% trans "vs prior week" %}
+          </small>
+          {% else %}
+          <small>{% trans "Excludes cancelled" %}</small>
+          {% endif %}
+        </div>
+      </article>
+    </div>
+
+    <div class="owner-panels">
+      <article class="owner-panel owner-panel--wide animate-rise">
+        <div class="owner-panel__head">
+          <div>
+            <h2>{% trans "Daily sales" %}</h2>
+            <p>{% trans "Order count and revenue for the last 7 days" %}</p>
+          </div>
+        </div>
+        {% if daily %}
+        <div class="owner-bars" role="img" aria-label="{% trans 'Daily revenue chart' %}">
+          {% for row in daily %}
+          <div class="owner-bars__col{% if forloop.last %} owner-bars__col--today{% endif %}" style="--i:{{ forloop.counter0 }}">
+            <div class="owner-bars__meta">₹{{ row.revenue|default:0 }}</div>
+            <div class="owner-bars__track">
+              <span class="owner-bars__fill" style="--bar: {{ row.bar_pct|default:0 }}%;"></span>
+            </div>
+            <div class="owner-bars__label">{{ row.day|date:"D" }}</div>
+            <div class="owner-bars__sub">{{ row.count }} {% trans "orders" %}</div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <p class="owner-empty">{% trans "No orders this week yet." %}</p>
+        {% endif %}
+      </article>
+
+      <article class="owner-panel animate-rise">
+        <div class="owner-panel__head">
+          <div>
+            <h2>{% trans "Top dishes" %}</h2>
+            <p>{% trans "Best sellers this week" %}</p>
+          </div>
+        </div>
+        <ul class="owner-rank">
+          {% for d in top_dishes %}
+          <li>
+            <div class="owner-rank__row">
+              <span class="owner-rank__pos">{{ forloop.counter }}</span>
+              <div class="owner-rank__copy">
+                <strong>{{ d.food_name }}</strong>
+                <span>×{{ d.qty }} · ₹{{ d.revenue }}</span>
+              </div>
+            </div>
+            <div class="owner-meter"><span style="--bar: {{ d.bar_pct|default:0 }}%;"></span></div>
+          </li>
+          {% empty %}
+          <li class="owner-empty">{% trans "No dish data yet." %}</li>
+          {% endfor %}
+        </ul>
+      </article>
+
+      <article class="owner-panel animate-rise">
+        <div class="owner-panel__head">
+          <div>
+            <h2>{% trans "Payment mix" %}</h2>
+            <p>{% trans "COD vs Online · last 7 days" %}</p>
+          </div>
+        </div>
+        {% if by_payment %}
+        <div class="owner-split" aria-hidden="true">
+          {% for row in by_payment %}
+          <span class="owner-split__seg owner-split__seg--{{ forloop.counter }}" style="--share: {{ row.share }}%;"></span>
+          {% endfor %}
+        </div>
+        {% endif %}
+        <ul class="owner-mix">
+          {% for row in by_payment %}
+          <li>
+            <div class="owner-mix__row">
+              <strong>{{ row.label }}</strong>
+              <span>{{ row.count }} · ₹{{ row.revenue }} · {{ row.share }}%</span>
+            </div>
+            <div class="owner-meter"><span style="--bar: {{ row.share }}%;"></span></div>
+          </li>
+          {% empty %}
+          <li class="owner-empty">{% trans "No payment data yet." %}</li>
+          {% endfor %}
+        </ul>
+      </article>
+
+      <article class="owner-panel animate-rise">
+        <div class="owner-panel__head">
+          <div>
+            <h2>{% trans "Delivery payments" %}</h2>
+            <p>{% trans "COD vs Online for delivery only" %}</p>
+          </div>
+        </div>
+        <ul class="owner-mix">
+          {% for row in delivery_by_payment %}
+          <li>
+            <div class="owner-mix__row">
+              <strong>{{ row.label }}</strong>
+              <span>{{ row.count }} · ₹{{ row.revenue }} · {{ row.share }}%</span>
+            </div>
+            <div class="owner-meter owner-meter--warm"><span style="--bar: {{ row.share }}%;"></span></div>
+          </li>
+          {% empty %}
+          <li class="owner-empty">{% trans "No delivery orders this week." %}</li>
+          {% endfor %}
+        </ul>
+      </article>
+
+      <article class="owner-panel animate-rise">
+        <div class="owner-panel__head">
+          <div>
+            <h2>{% trans "Table bookings" %}</h2>
+            <p>{% trans "Upcoming 7-day status mix" %}</p>
+          </div>
+        </div>
+        <div class="owner-snapshot">
+          <div><strong>{{ bookings_today }}</strong><span>{% trans "Today" %}</span></div>
+          <div><strong>{{ bookings_next_7d }}</strong><span>{% trans "Next 7d" %}</span></div>
+          <div><strong>{{ pending_bookings }}</strong><span>{% trans "Pending" %}</span></div>
+        </div>
+        <ul class="owner-mix mt-3">
+          {% for row in bookings_by_status %}
+          <li>
+            <div class="owner-mix__row">
+              <strong>{{ row.label }}</strong>
+              <span>{{ row.count }} · {{ row.share }}%</span>
+            </div>
+            <div class="owner-meter"><span style="--bar: {{ row.share }}%;"></span></div>
+          </li>
+          {% empty %}
+          <li class="owner-empty">{% trans "No upcoming bookings." %}</li>
+          {% endfor %}
+        </ul>
+      </article>
+
+      <article class="owner-panel animate-rise">
+        <div class="owner-panel__head">
+          <div>
+            <h2>{% trans "Fulfillment mix" %}</h2>
+            <p>{% trans "Delivery · Pickup · Dine-in" %}</p>
+          </div>
+        </div>
+        <ul class="owner-mix">
+          {% for row in by_fulfillment %}
+          <li>
+            <div class="owner-mix__row">
+              <strong>{{ row.label }}</strong>
+              <span>{{ row.count }} · ₹{{ row.revenue }} · {{ row.share }}%</span>
+            </div>
+            <div class="owner-meter"><span style="--bar: {{ row.share }}%;"></span></div>
+          </li>
+          {% empty %}
+          <li class="owner-empty">{% trans "No data." %}</li>
+          {% endfor %}
+        </ul>
+      </article>
+
+      <article class="owner-panel animate-rise">
+        <div class="owner-panel__head">
+          <div>
+            <h2>{% trans "86’d / unavailable" %}</h2>
+            <p>{% trans "Restock from here" %}</p>
+          </div>
+        </div>
+        <ul class="owner-list">
+          {% for food in unavailable %}
+          <li>
+            <span>{{ food.name }}</span>
+            <form method="post" action="{% url 'dashboard:inventory_toggle' food.pk %}">{% csrf_token %}
+              <button class="owner-chip-btn" type="submit">{% trans "Restock" %}</button>
+            </form>
+          </li>
+          {% empty %}
+          <li class="owner-empty">{% trans "All dishes available." %}</li>
+          {% endfor %}
+        </ul>
+      </article>
+
+      {% if negative_reviews %}
+      <article class="owner-panel animate-rise">
+        <div class="owner-panel__head">
+          <div>
+            <h2>{% trans "Needs attention" %}</h2>
+            <p>{% trans "Recent low ratings" %}</p>
+          </div>
+        </div>
+        <ul class="owner-list owner-list--reviews">
+          {% for review in negative_reviews %}
+          <li>
+            <div>
+              <strong>{{ review.food.name }} · {{ review.rating }}★</strong>
+              <span>{{ review.comment|truncatechars:90 }}</span>
+            </div>
+          </li>
+          {% endfor %}
+        </ul>
+      </article>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

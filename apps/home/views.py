@@ -3,17 +3,19 @@
 from django.conf import settings
 from django.contrib import messages
 from django.http import Http404, JsonResponse
-from django.shortcuts import redirect
+from django.shortcuts import get_object_or_404, redirect
 from django.views import View
 from django.db.models import Avg, Count
 from django.views.generic import ListView, TemplateView
 from urllib.parse import quote_plus
 
 from apps.menu.models import Food, Review
+from apps.menu.recommendations import recommended_for_user, time_of_day_label
+from apps.orders.models import FlashDeal
 
 from .gallery_data import GALLERY_IMAGES
 from .blog_data import BLOG_POSTS
-from .models import GalleryImage, NewsletterSubscriber
+from .models import BlogPost, Branch, GalleryImage, NewsletterSubscriber
 
 
 class HomeView(TemplateView):
@@ -63,6 +65,13 @@ class HomeView(TemplateView):
             .select_related("user", "food")
             .order_by("-created_at")[:3]
         )
+        flash = (
+            FlashDeal.objects.filter(is_active=True)
+            .order_by("ends_at")
+            .first()
+        )
+        if flash and not flash.is_live:
+            flash = None
         context.update(
             {
                 "home_gallery": home_gallery,
@@ -71,6 +80,10 @@ class HomeView(TemplateView):
                 "home_offers": home_offers,
                 "testimonials": testimonials,
                 "map_query": quote_plus(getattr(settings, "SITE_ADDRESS", "")),
+                "recommended_foods": recommended_for_user(self.request.user, limit=6),
+                "daypart": time_of_day_label(),
+                "flash_deal": flash,
+                "branches": Branch.objects.filter(is_active=True)[:6],
             }
         )
         return context
@@ -267,7 +280,13 @@ class BlogIndexView(TemplateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["posts"] = BLOG_POSTS
+        db_posts = list(
+            BlogPost.objects.filter(is_published=True).values(
+                "title", "slug", "excerpt", "body", "cover_image", "published_at"
+            )[:30]
+        )
+        # Prefer CMS posts; fall back to static data for empty DB
+        context["posts"] = db_posts or BLOG_POSTS
         return context
 
 
@@ -277,6 +296,17 @@ class BlogPostView(TemplateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         slug = self.kwargs.get("slug")
+        db_post = BlogPost.objects.filter(slug=slug, is_published=True).first()
+        if db_post:
+            context["post"] = {
+                "title": db_post.title,
+                "slug": db_post.slug,
+                "excerpt": db_post.excerpt,
+                "body": db_post.body,
+                "cover": db_post.cover_image,
+                "published_at": db_post.published_at,
+            }
+            return context
         post = next((p for p in BLOG_POSTS if p["slug"] == slug), None)
         if not post:
             raise Http404("Blog post not found.")
@@ -288,7 +318,33 @@ class FAQView(TemplateView):
     template_name = "home/faq.html"
 
 
+class TableQROrderView(TemplateView):
+    """Scan table QR → session dine-in → menu."""
+
+    template_name = "orders/table_order.html"
+
+    def get(self, request, token, *args, **kwargs):
+        from apps.bookings.models import DiningTable
+
+        table = get_object_or_404(DiningTable, qr_token=token, is_active=True)
+        request.session["dine_in_table_id"] = table.id
+        request.session["dine_in_table_number"] = table.number
+        self.table = table
+        return super().get(request, *args, **kwargs)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["table"] = self.table
+        context["foods"] = (
+            Food.objects.filter(is_available=True)
+            .select_related("category")
+            .order_by("category__sort_order", "name")[:48]
+        )
+        return context
+
+
 def api_menu(request):
+    branch_slug = request.GET.get("branch")
     foods = (
         Food.objects.filter(is_available=True)
         .select_related("category")
@@ -298,6 +354,7 @@ def api_menu(request):
         {
             "id": f.id,
             "name": f.name,
+            "name_hi": f.name_hi,
             "slug": f.slug,
             "category": f.category.name,
             "price": str(f.price),
@@ -305,14 +362,18 @@ def api_menu(request):
             "discounted_price": str(f.discounted_price),
             "diet_type": f.diet_type,
             "spicy_level": f.spicy_level,
+            "allergens": f.allergen_list,
+            "calories": f.calories,
             "rating": str(f.rating),
             "reviews_count": f.reviews_count,
             "image_static": f.image_static,
+            "video_url": f.video_url,
             "preparation_time": f.preparation_time,
+            "branch": branch_slug or "default",
         }
         for f in foods
     ]
-    return JsonResponse({"items": data})
+    return JsonResponse({"items": data, "count": len(data)})
 
 
 def api_reviews(request):
@@ -327,9 +388,56 @@ def api_reviews(request):
             "food": {"slug": r.food.slug, "name": r.food.name},
             "rating": r.rating,
             "comment": r.comment,
+            "sentiment": r.sentiment,
+            "photo": r.photo.url if r.photo else "",
             "user": {"display": r.user.get_full_name() or r.user.email},
             "created_at": r.created_at.isoformat(),
         }
         for r in reviews
     ]
     return JsonResponse({"reviews": data})
+
+
+def api_branches(request):
+    branches = Branch.objects.filter(is_active=True)
+    return JsonResponse(
+        {
+            "branches": [
+                {
+                    "id": b.id,
+                    "name": b.name,
+                    "slug": b.slug,
+                    "address": b.address,
+                    "city": b.city,
+                    "phone": b.phone,
+                    "is_default": b.is_default,
+                }
+                for b in branches
+            ]
+        }
+    )
+
+
+def api_orders_mine(request):
+    if not request.user.is_authenticated:
+        return JsonResponse({"detail": "Authentication required"}, status=401)
+    from apps.orders.models import Order
+
+    orders = Order.objects.filter(user=request.user).prefetch_related("items")[:30]
+    return JsonResponse(
+        {
+            "orders": [
+                {
+                    "order_number": o.order_number,
+                    "status": o.status,
+                    "total": str(o.total),
+                    "placed_at": o.placed_at.isoformat(),
+                    "items": [
+                        {"name": i.food_name, "qty": i.quantity, "line_total": str(i.line_total)}
+                        for i in o.items.all()
+                    ],
+                }
+                for o in orders
+            ]
+        }
+    )

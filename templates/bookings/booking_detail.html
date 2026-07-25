@@ -1,22 +1,23 @@
 {% extends "base.html" %}
+{% load i18n %}
 
-{% block title %}Booking {{ booking.booking_number }} — {{ SITE_NAME }}{% endblock %}
+{% block title %}{% trans "Booking" %} {{ booking.booking_number }} — {{ SITE_NAME }}{% endblock %}
 
 {% block content %}
 <section class="page-hero page-hero--compact">
   <div class="container narrow">
-    <p class="section-eyebrow">Reservation</p>
+    <p class="section-eyebrow">{% trans "Reservation" %}</p>
     <h1 class="section-title">{{ booking.booking_number }}</h1>
     <div class="order-summary-card">
-      <p><strong>Status:</strong> {{ booking.get_status_display }}</p>
-      <p><strong>Name:</strong> {{ booking.customer_name }}</p>
-      <p><strong>Guests:</strong> {{ booking.guests }}</p>
-      <p><strong>Date:</strong> {{ booking.booking_date }}</p>
-      <p><strong>Time:</strong> {{ booking.time_slot_label }}</p>
-      <p><strong>Table:</strong> {{ booking.get_table_type_display }}</p>
-      <p class="mb-0"><strong>Phone:</strong> {{ booking.phone }}</p>
+      <p><strong>{% trans "Status:" %}</strong> {{ booking.get_status_display }}</p>
+      <p><strong>{% trans "Name:" %}</strong> {{ booking.customer_name }}</p>
+      <p><strong>{% trans "Guests:" %}</strong> {{ booking.guests }}</p>
+      <p><strong>{% trans "Date:" %}</strong> {{ booking.booking_date }}</p>
+      <p><strong>{% trans "Time:" %}</strong> {{ booking.time_slot_label }}</p>
+      <p><strong>{% trans "Table:" %}</strong> {{ booking.get_table_type_display }}</p>
+      <p class="mb-0"><strong>{% trans "Phone:" %}</strong> {{ booking.phone }}</p>
     </div>
-    <a href="{% url 'bookings:book' %}" class="btn btn-brand mt-3">Book another table</a>
+    <a href="{% url 'bookings:book' %}" class="btn btn-brand mt-3">{% trans "Book another table" %}</a>
   </div>
 </section>
 {% endblock %}

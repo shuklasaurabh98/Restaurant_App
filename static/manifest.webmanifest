@@ -1,0 +1,44 @@
+{
+  "name": "Shukla's Family Restaurant",
+  "short_name": "Shukla's",
+  "description": "Order food, book a table, and track deliveries from Shukla's Family Restaurant.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0c1411",
+  "theme_color": "#0f3d32",
+  "lang": "en",
+  "icons": [
+    {
+      "src": "/static/images/brand/logo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/static/images/brand/logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["food", "lifestyle"],
+  "shortcuts": [
+    {
+      "name": "Menu",
+      "url": "/menu/",
+      "description": "Browse the menu"
+    },
+    {
+      "name": "Cart",
+      "url": "/cart/",
+      "description": "View your cart"
+    },
+    {
+      "name": "Book table",
+      "url": "/bookings/",
+      "description": "Reserve a table"
+    }
+  ]
+}

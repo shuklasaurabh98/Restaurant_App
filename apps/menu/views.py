@@ -4,6 +4,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db.models import Q
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect
 from django.views import View
 from django.views.generic import DetailView, ListView
@@ -25,18 +26,28 @@ class MenuListView(ListView):
         )
         category = self.request.GET.get("category")
         diet = self.request.GET.get("diet")
+        allergen = self.request.GET.get("allergen", "").strip().lower()
+        spice = self.request.GET.get("spice", "").strip()
         q = self.request.GET.get("q", "").strip()
 
-        if category:
-            qs = qs.filter(category__slug=category)
-        if diet in {"veg", "non_veg", "egg"}:
-            qs = qs.filter(diet_type=diet)
+        # Text searches the whole menu — don't keep a stuck category narrowing results.
         if q:
             qs = qs.filter(
                 Q(name__icontains=q)
+                | Q(name_hi__icontains=q)
                 | Q(description__icontains=q)
                 | Q(tags__icontains=q)
+                | Q(category__name__icontains=q)
             )
+        elif category:
+            qs = qs.filter(category__slug=category)
+
+        if diet in {"veg", "non_veg", "egg"}:
+            qs = qs.filter(diet_type=diet)
+        if allergen:
+            qs = qs.exclude(allergens__icontains=allergen)
+        if spice in {"none", "mild", "medium", "hot"}:
+            qs = qs.filter(spicy_level=spice)
 
         sort = self.request.GET.get("sort", "default")
         if sort == "price_asc":
@@ -51,11 +62,27 @@ class MenuListView(ListView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+        q = self.request.GET.get("q", "").strip()
         context["categories"] = Category.objects.filter(is_active=True)
-        context["active_category"] = self.request.GET.get("category", "")
+        # When searching, don't keep category chip active (search is site-wide).
+        context["active_category"] = "" if q else self.request.GET.get("category", "")
         context["active_diet"] = self.request.GET.get("diet", "")
         context["active_sort"] = self.request.GET.get("sort", "default")
-        context["search_q"] = self.request.GET.get("q", "")
+        context["search_q"] = q
+        context["active_allergen"] = self.request.GET.get("allergen", "")
+        context["active_spice"] = self.request.GET.get("spice", "")
+        context["has_menu_filters"] = bool(
+            q
+            or context["active_category"]
+            or context["active_diet"]
+            or context["active_allergen"]
+            or context["active_spice"]
+            or (context["active_sort"] and context["active_sort"] != "default")
+        )
+        from apps.orders.models import FlashDeal
+
+        flash = FlashDeal.objects.filter(is_active=True).order_by("ends_at").first()
+        context["flash_deal"] = flash if flash and flash.is_live else None
         return context
 
 
@@ -78,23 +105,54 @@ class MenuDetailView(DetailView):
             context["in_wishlist"] = WishlistItem.objects.filter(
                 user=self.request.user, food=self.object
             ).exists()
+        from .recommendations import people_also_ordered
+
+        context["also_ordered"] = people_also_ordered(self.object)
         return context
+
+
+class MenuAssistantAPIView(View):
+    def post(self, request):
+        import json
+
+        try:
+            payload = json.loads(request.body.decode() or "{}")
+        except json.JSONDecodeError:
+            payload = {}
+        query = payload.get("query") or request.POST.get("query", "")
+        from .assistant import suggest_dishes
+
+        return JsonResponse(suggest_dishes(query))
 
 
 class AddReviewView(LoginRequiredMixin, View):
     def post(self, request, slug):
         food = get_object_or_404(Food, slug=slug, is_available=True)
-        form = ReviewForm(request.POST)
+        form = ReviewForm(request.POST, request.FILES)
         if form.is_valid():
+            rating = form.cleaned_data["rating"]
+            comment = form.cleaned_data["comment"]
+            sentiment = "positive" if rating >= 4 else ("negative" if rating <= 2 else "neutral")
+            defaults = {
+                "rating": rating,
+                "comment": comment,
+                "is_approved": True,
+                "sentiment": sentiment,
+            }
+            if request.FILES.get("photo"):
+                defaults["photo"] = request.FILES["photo"]
             review, _ = Review.objects.update_or_create(
                 food=food,
                 user=request.user,
-                defaults={
-                    "rating": form.cleaned_data["rating"],
-                    "comment": form.cleaned_data["comment"],
-                    "is_approved": True,
-                },
+                defaults=defaults,
             )
+            # Simple AI-style owner reply draft for negative reviews
+            if sentiment == "negative" and not review.owner_reply:
+                review.owner_reply = (
+                    f"Thank you for your feedback, {request.user.display_name}. "
+                    "We’re sorry this didn’t meet expectations — our manager will follow up."
+                )
+                review.save(update_fields=["owner_reply"])
             food.refresh_rating()
             messages.success(request, "Thanks for your review!")
         else:

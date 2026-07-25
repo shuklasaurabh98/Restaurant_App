@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "QR tables" %} — {{ SITE_NAME }}{% endblock %}
+
+{% block content %}
+<section class="page-hero page-hero--compact">
+  <div class="container">
+    <p class="section-eyebrow">{% trans "Dine-in" %}</p>
+    <h1 class="section-title">{% trans "Table QR codes" %}</h1>
+    <p class="section-copy">{% trans "Print these codes for each table. Guests scan to open the menu and place a dine-in order." %}</p>
+    <div class="row g-3">
+      {% for table in tables %}
+      <div class="col-6 col-md-4 col-lg-3">
+        <div class="qr-table-card">
+          <strong>{% trans "Table" %} {{ table.number }}</strong>
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data={{ request.scheme }}%3A%2F%2F{{ request.get_host }}%2Ft%2F{{ table.qr_token }}%2F" alt="QR {{ table.number }}">
+          <div class="small text-muted">/t/{{ table.qr_token }}/</div>
+          <a class="btn btn-sm btn-outline-brand mt-2" href="/t/{{ table.qr_token }}/">{% trans "Open" %}</a>
+        </div>
+      </div>
+      {% empty %}
+      <div class="col-12">
+        <p class="section-copy">{% trans "No tables yet. Add DiningTable rows in Django admin." %}</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

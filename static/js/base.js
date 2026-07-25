@@ -29,7 +29,7 @@
 
   // Reveal sections on scroll
   const revealables = document.querySelectorAll(
-    ".section-head, .dish-tile, .quote, .special-banner, .reserve-panel"
+    ".section-head, .dish-tile, .quote, .special-banner, .reserve-panel, .menu-card, .offer-banner"
   );
   if ("IntersectionObserver" in window) {
     const observer = new IntersectionObserver(
@@ -45,4 +45,75 @@
     );
     revealables.forEach((el) => observer.observe(el));
   }
+
+  // Register PWA service worker
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("/sw.js").catch(() => {});
+    });
+  }
+
+  // Dish image lightbox
+  document.addEventListener("click", (event) => {
+    const img = event.target.closest("[data-lightbox]");
+    if (!img) return;
+    event.preventDefault();
+    const overlay = document.createElement("div");
+    overlay.className = "lightbox-overlay";
+    overlay.innerHTML = `<img src="${img.getAttribute("data-lightbox") || img.src}" alt="">`;
+    overlay.addEventListener("click", () => overlay.remove());
+    document.body.appendChild(overlay);
+  });
+
+  // Live order tracking poll
+  const trackRoot = document.querySelector("[data-track-poll]");
+  if (trackRoot) {
+    const url = trackRoot.getAttribute("data-track-poll");
+    const statusEl = trackRoot.querySelector("[data-track-status]");
+    const etaEl = trackRoot.querySelector("[data-track-eta]");
+    const pulse = () => {
+      fetch(url, { headers: { Accept: "application/json" } })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          if (!data) return;
+          if (statusEl) statusEl.textContent = data.status_display;
+          if (etaEl && data.eta) etaEl.textContent = data.eta;
+          trackRoot.querySelectorAll("[data-step]").forEach((step) => {
+            const key = step.getAttribute("data-step");
+            step.classList.toggle("is-done", Boolean(data.done && data.done.includes(key)));
+            step.classList.toggle("is-active", data.active === key);
+          });
+          if (data.terminal) clearInterval(timer);
+        })
+        .catch(() => {});
+    };
+    const timer = setInterval(pulse, 8000);
+  }
+
+  // Skeleton fade-in for lazy images
+  document.querySelectorAll("img[loading='lazy']").forEach((img) => {
+    img.classList.add("img-skeleton");
+    if (img.complete) img.classList.add("is-loaded");
+    else img.addEventListener("load", () => img.classList.add("is-loaded"));
+  });
+
+  // Flash deal countdown
+  document.querySelectorAll("[data-flash-end]").forEach((banner) => {
+    const end = Date.parse(banner.getAttribute("data-flash-end"));
+    const el = banner.querySelector("[data-flash-timer]");
+    if (!el || !end) return;
+    const tick = () => {
+      const diff = end - Date.now();
+      if (diff <= 0) {
+        el.textContent = "Ended";
+        return;
+      }
+      const h = Math.floor(diff / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      const s = Math.floor((diff % 60000) / 1000);
+      el.textContent = `${h}h ${m}m ${s}s`;
+      setTimeout(tick, 1000);
+    };
+    tick();
+  });
 })();

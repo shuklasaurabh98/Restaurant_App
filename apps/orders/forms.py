@@ -52,6 +52,21 @@ class CheckoutForm(forms.Form):
             attrs={"class": "form-control", "placeholder": "Coupon code (optional)"}
         ),
     )
+    tip_amount = forms.DecimalField(
+        required=False,
+        min_value=0,
+        max_digits=10,
+        decimal_places=2,
+        initial=0,
+        widget=forms.NumberInput(
+            attrs={
+                "class": "form-control",
+                "min": "0",
+                "step": "1",
+                "placeholder": "Tip ₹ (optional)",
+            }
+        ),
+    )
     payment_method = forms.ChoiceField(
         choices=Order.PaymentMethod.choices,
         initial=Order.PaymentMethod.COD,
@@ -78,4 +93,5 @@ class CheckoutForm(forms.Form):
             self.add_error("delivery_address", "Required for delivery orders.")
         code = (cleaned.get("coupon_code") or "").strip().upper()
         cleaned["coupon_code"] = code
+        cleaned["tip_amount"] = cleaned.get("tip_amount") or 0
         return cleaned

@@ -1,19 +1,20 @@
 {% extends "base.html" %}
+{% load i18n %}
 
-{% block title %}Contact — {{ SITE_NAME }}{% endblock %}
-{% block meta_description %}Contact {{ SITE_NAME }} — address, hours, phone, and enquiry form.{% endblock %}
+{% block title %}{% trans "Contact" %} — {{ SITE_NAME }}{% endblock %}
+{% block meta_description %}{% blocktrans %}Contact {{ SITE_NAME }} — address, hours, phone, and enquiry form.{% endblocktrans %}{% endblock %}
 
 {% block content %}
 <section class="page-hero page-hero--compact">
   <div class="container">
-    <p class="section-eyebrow">Get in touch</p>
-    <h1 class="section-title">Contact us</h1>
-    <p class="section-copy">Questions about reservations, catering, feedback, or anything else — we usually reply within a few hours during service.</p>
+    <p class="section-eyebrow">{% trans "Get in touch" %}</p>
+    <h1 class="section-title">{% trans "Contact us" %}</h1>
+    <p class="section-copy">{% trans "Questions about reservations, catering, feedback, or anything else — we usually reply within a few hours during service." %}</p>
 
     <div class="row g-4 mt-1">
       <div class="col-lg-5">
         <div class="order-summary-card contact-info-card h-100">
-          <h2 class="h5 mb-3">Visit &amp; call</h2>
+          <h2 class="h5 mb-3">{% trans "Visit & call" %}</h2>
           <ul class="footer-contact mb-4">
             <li><i class="bi bi-geo-alt"></i> {{ SITE_ADDRESS }}</li>
             <li><i class="bi bi-telephone"></i> <a href="tel:{{ SITE_PHONE|cut:' ' }}">{{ SITE_PHONE }}</a></li>
@@ -21,23 +22,23 @@
             <li><i class="bi bi-clock"></i> {{ SITE_HOURS }}</li>
           </ul>
 
-          <h3 class="h6 text-uppercase mb-2" style="letter-spacing:0.12em;">Follow</h3>
+          <h3 class="h6 text-uppercase mb-2" style="letter-spacing:0.12em;">{% trans "Follow" %}</h3>
           <div class="social-links mb-4">
-            {% if SITE_INSTAGRAM %}<a href="{{ SITE_INSTAGRAM }}" target="_blank" rel="noopener" aria-label="Instagram"><i class="bi bi-instagram"></i></a>{% endif %}
-            {% if SITE_FACEBOOK %}<a href="{{ SITE_FACEBOOK }}" target="_blank" rel="noopener" aria-label="Facebook"><i class="bi bi-facebook"></i></a>{% endif %}
-            {% if SITE_WHATSAPP %}<a href="https://wa.me/{{ SITE_WHATSAPP }}" target="_blank" rel="noopener" aria-label="WhatsApp"><i class="bi bi-whatsapp"></i></a>{% endif %}
+            {% if SITE_INSTAGRAM %}<a href="{{ SITE_INSTAGRAM }}" target="_blank" rel="noopener" aria-label="{% trans "Instagram" %}"><i class="bi bi-instagram"></i></a>{% endif %}
+            {% if SITE_FACEBOOK %}<a href="{{ SITE_FACEBOOK }}" target="_blank" rel="noopener" aria-label="{% trans "Facebook" %}"><i class="bi bi-facebook"></i></a>{% endif %}
+            {% if SITE_WHATSAPP %}<a href="https://wa.me/{{ SITE_WHATSAPP }}" target="_blank" rel="noopener" aria-label="{% trans "WhatsApp" %}"><i class="bi bi-whatsapp"></i></a>{% endif %}
           </div>
 
           <div class="contact-quick-actions d-grid gap-2">
-            {% if SITE_WHATSAPP %}<a class="btn btn-outline-brand" href="https://wa.me/{{ SITE_WHATSAPP }}" target="_blank" rel="noopener">WhatsApp us</a>{% endif %}
-            <a class="btn btn-ghost" href="{% url 'bookings:book' %}">Book a table instead</a>
+            {% if SITE_WHATSAPP %}<a class="btn btn-outline-brand" href="https://wa.me/{{ SITE_WHATSAPP }}" target="_blank" rel="noopener">{% trans "WhatsApp us" %}</a>{% endif %}
+            <a class="btn btn-ghost" href="{% url 'bookings:book' %}">{% trans "Book a table instead" %}</a>
           </div>
         </div>
       </div>
 
       <div class="col-lg-7">
         <div class="order-summary-card">
-          <h2 class="h5 mb-3">Send a message</h2>
+          <h2 class="h5 mb-3">{% trans "Send a message" %}</h2>
           <form method="post" novalidate>
             {% csrf_token %}
             {% if form.non_field_errors %}
@@ -45,16 +46,16 @@
             {% endif %}
             <div class="row g-3">
               <div class="col-md-6">
-                <label class="form-label" for="{{ form.name.id_for_label }}">Name</label>
+                <label class="form-label" for="{{ form.name.id_for_label }}">{% trans "Name" %}</label>
                 {{ form.name }}
                 {% if form.name.errors %}<div class="invalid-feedback d-block">{{ form.name.errors }}</div>{% endif %}
               </div>
               <div class="col-md-6">
-                <label class="form-label" for="{{ form.phone.id_for_label }}">Phone</label>
+                <label class="form-label" for="{{ form.phone.id_for_label }}">{% trans "Phone" %}</label>
                 {{ form.phone }}
               </div>
               <div class="col-md-6">
-                <label class="form-label" for="{{ form.email.id_for_label }}">Email</label>
+                <label class="form-label" for="{{ form.email.id_for_label }}">{% trans "Email" %}</label>
                 {{ form.email }}
                 {% if form.email.errors %}<div class="invalid-feedback d-block">{{ form.email.errors }}</div>{% endif %}
               </div>
@@ -63,7 +64,7 @@
                 {{ form.inquiry_type }}
               </div>
               <div class="col-12">
-                <label class="form-label" for="{{ form.subject.id_for_label }}">Subject</label>
+                <label class="form-label" for="{{ form.subject.id_for_label }}">{% trans "Subject" %}</label>
                 {{ form.subject }}
                 {% if form.subject.errors %}<div class="invalid-feedback d-block">{{ form.subject.errors }}</div>{% endif %}
               </div>
@@ -73,7 +74,7 @@
                 {% if form.message.errors %}<div class="invalid-feedback d-block">{{ form.message.errors }}</div>{% endif %}
               </div>
             </div>
-            <button type="submit" class="btn btn-brand btn-lg w-100 mt-4">Send message</button>
+            <button type="submit" class="btn btn-brand btn-lg w-100 mt-4">{% trans "Send message" %}</button>
           </form>
         </div>
       </div>
@@ -81,12 +82,12 @@
 
     <div class="mt-4">
       <div class="section-head mb-3">
-        <p class="section-eyebrow">Find us</p>
-        <h2 class="section-title mb-0">On the map</h2>
+        <p class="section-eyebrow">{% trans "Find us" %}</p>
+        <h2 class="section-title mb-0">{% trans "On the map" %}</h2>
       </div>
       <div class="contact-map-wrap">
         <iframe
-          title="Restaurant location map"
+          title="{% trans "Restaurant location map" %}"
           loading="lazy"
           referrerpolicy="no-referrer-when-downgrade"
           src="https://maps.google.com/maps?q={{ SITE_ADDRESS|urlencode }}&z=15&output=embed"
@@ -95,7 +96,7 @@
       </div>
       <p class="mt-2 mb-0">
         <a class="text-link" href="https://www.google.com/maps/search/?api=1&query={{ SITE_ADDRESS|urlencode }}" target="_blank" rel="noopener">
-          Open in Google Maps <i class="bi bi-box-arrow-up-right"></i>
+          {% trans "Open in Google Maps" %} <i class="bi bi-box-arrow-up-right"></i>
         </a>
       </p>
     </div>

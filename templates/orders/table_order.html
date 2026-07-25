@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load static i18n %}
+
+{% block title %}{% trans "Table" %} {{ table.number }} — {% trans "Order" %}{% endblock %}
+
+{% block content %}
+<section class="page-hero page-hero--compact">
+  <div class="container">
+    <p class="section-eyebrow">{% trans "Dine-in QR order" %}</p>
+    <h1 class="section-title">{% blocktrans with num=table.number %}Table {{ num }}{% endblocktrans %}</h1>
+    <p class="section-copy">{% trans "You’re ordering to this table. Add dishes to cart, then checkout — we’ll send it straight to the kitchen." %}</p>
+    <div class="alert alert-success">{% trans "Table linked for this session." %} · {{ table.seats }} {% trans "seats" %}</div>
+    <div class="row g-3">
+      {% for food in foods %}
+      <div class="col-6 col-md-4">
+        <article class="menu-card">
+          <a href="{% url 'menu:detail' food.slug %}" class="menu-card__media">
+            {% if food.image_static %}<img src="{% static food.image_static %}" alt="{{ food.name }}" loading="lazy" data-lightbox="{% static food.image_static %}">{% endif %}
+          </a>
+          <div class="menu-card__body">
+            <h2 class="menu-card__title"><a href="{% url 'menu:detail' food.slug %}">{{ food.name }}</a></h2>
+            <div class="menu-card__price">₹{{ food.discounted_price }}</div>
+            <form method="post" action="{% url 'cart:add' food.slug %}">{% csrf_token %}
+              <button class="btn btn-brand btn-sm w-100" type="submit">{% trans "Add" %}</button>
+            </form>
+          </div>
+        </article>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="mt-4">
+      <a href="{% url 'cart:detail' %}" class="btn btn-brand">{% trans "View cart" %}</a>
+      <a href="{% url 'orders:checkout' %}" class="btn btn-outline-brand">{% trans "Checkout" %}</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

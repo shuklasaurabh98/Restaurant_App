@@ -1,40 +1,53 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static i18n %}
 
-{% block title %}{{ food.name }} — Menu — {{ SITE_NAME }}{% endblock %}
+{% block title %}{{ food.name }} — {% trans "Menu" %} — {{ SITE_NAME }}{% endblock %}
 
 {% block content %}
 <section class="page-hero page-hero--compact">
   <div class="container">
-    <a href="{% url 'menu:list' %}" class="text-link mb-3 d-inline-block"><i class="bi bi-arrow-left"></i> Back to menu</a>
+    <a href="{% url 'menu:list' %}" class="text-link mb-3 d-inline-block"><i class="bi bi-arrow-left"></i> {% trans "Back to menu" %}</a>
     <div class="row g-4 align-items-start">
       <div class="col-md-5">
         <div class="menu-detail-media">
           {% if food.image %}
-            <img src="{{ food.image.url }}" alt="{{ food.name }}">
+            <img src="{{ food.image.url }}" alt="{{ food.name }}" data-lightbox="{{ food.image.url }}">
           {% elif food.image_static %}
-            <img src="{% static food.image_static %}" alt="{{ food.name }}">
+            <img src="{% static food.image_static %}" alt="{{ food.name }}" data-lightbox="{% static food.image_static %}">
           {% else %}
             <div class="menu-card__placeholder menu-card__placeholder--lg"></div>
           {% endif %}
-          {% if food.discount > 0 %}<span class="offer-pill">{{ food.discount|floatformat:0 }}% off</span>{% endif %}
+          {% if food.discount > 0 %}<span class="offer-pill">{% blocktrans with pct=food.discount|floatformat:0 %}{{ pct }}% off{% endblocktrans %}</span>{% endif %}
         </div>
+        {% if food.video_url %}
+        <div class="video-menu-thumb mt-3">
+          <iframe src="{{ food.video_url }}" title="{{ food.name }} video" allowfullscreen loading="lazy"></iframe>
+        </div>
+        {% endif %}
       </div>
       <div class="col-md-7">
         <p class="section-eyebrow">{{ food.category.name }}</p>
         <h1 class="section-title">{{ food.name }}</h1>
         <p class="section-copy">{{ food.description }}</p>
+        {% if food.allergen_list %}
+        <div class="d-flex flex-wrap gap-2 mb-2">
+          {% for a in food.allergen_list %}
+          <span class="allergen-chip"><i class="bi bi-exclamation-triangle"></i> {{ a }}</span>
+          {% endfor %}
+        </div>
+        {% endif %}
+        {% if food.calories %}<p class="section-copy small">{% trans "Calories" %}: {{ food.calories }} kcal</p>{% endif %}
         <div class="d-flex flex-wrap gap-2 mb-3">
-          <span class="diet-badge diet-badge--{{ food.diet_type }}">{% if food.is_veg %}VEG{% elif food.diet_type == 'egg' %}EGG{% else %}NON-VEG{% endif %}</span>
+          <span class="diet-badge diet-badge--{{ food.diet_type }}">{% if food.is_veg %}{% trans "VEG" %}{% elif food.diet_type == 'egg' %}{% trans "EGG" %}{% else %}{% trans "NON-VEG" %}{% endif %}</span>
           <span class="badge-soft">{{ food.get_spicy_level_display }}</span>
-          <span class="badge-soft">{{ food.preparation_time }} min</span>
+          <span class="badge-soft">{% blocktrans with mins=food.preparation_time %}{{ mins }} min{% endblocktrans %}</span>
           <span class="badge-soft"><i class="bi bi-star-fill"></i> {{ food.rating }} ({{ food.reviews_count }})</span>
         </div>
         <div class="menu-card__price mb-4">
           {% if food.discount > 0 %}
             <span class="price-now price-now--lg">₹{{ food.discounted_price }}</span>
             <span class="price-was">₹{{ food.price }}</span>
-            <span class="badge-soft">{{ food.discount|floatformat:0 }}% off</span>
+            <span class="badge-soft">{% blocktrans with pct=food.discount|floatformat:0 %}{{ pct }}% off{% endblocktrans %}</span>
           {% else %}
             <span class="price-now price-now--lg">₹{{ food.price }}</span>
           {% endif %}
@@ -42,32 +55,32 @@
 
         <div class="order-actions">
           <div class="mb-3" style="max-width:8rem;">
-            <label class="form-label" for="qty">Quantity</label>
+            <label class="form-label" for="qty">{% trans "Quantity" %}</label>
             <input type="number" id="qty" name="quantity" value="1" min="1" class="form-control" form="orderForms">
           </div>
           <div class="d-flex flex-wrap gap-2">
             <form id="placeOrderForm" method="get" action="{% url 'orders:checkout_item' food.slug %}">
               <input type="hidden" name="qty" id="placeQty" value="1">
-              <button type="submit" class="btn btn-brand btn-lg">Place Order</button>
+              <button type="submit" class="btn btn-brand btn-lg">{% trans "Place Order" %}</button>
             </form>
             {% if user.is_authenticated %}
             <form method="post" action="{% url 'cart:add' food.slug %}">
               {% csrf_token %}
               <input type="hidden" name="quantity" id="cartQty" value="1">
               <input type="hidden" name="next" value="{% url 'cart:detail' %}">
-              <button type="submit" class="btn btn-outline-brand btn-lg">Add to Cart</button>
+              <button type="submit" class="btn btn-outline-brand btn-lg">{% trans "Add to Cart" %}</button>
             </form>
             <form method="post" action="{% url 'menu:toggle_wishlist' food.slug %}">
               {% csrf_token %}
               <input type="hidden" name="next" value="{{ request.path }}">
-              <button type="submit" class="btn btn-ghost btn-lg">{% if in_wishlist %}♥ Saved{% else %}♡ Wishlist{% endif %}</button>
+              <button type="submit" class="btn btn-ghost btn-lg">{% if in_wishlist %}{% trans "♥ Saved" %}{% else %}{% trans "♡ Wishlist" %}{% endif %}</button>
             </form>
             {% else %}
             <form method="post" action="{% url 'cart:add' food.slug %}">
               {% csrf_token %}
               <input type="hidden" name="quantity" id="cartQty" value="1">
               <input type="hidden" name="next" value="{% url 'cart:detail' %}">
-              <button type="submit" class="btn btn-outline-brand btn-lg">Add to Cart</button>
+              <button type="submit" class="btn btn-outline-brand btn-lg">{% trans "Add to Cart" %}</button>
             </form>
             {% endif %}
           </div>
@@ -77,36 +90,51 @@
 
     <div class="row g-4 mt-4">
       <div class="col-lg-7">
-        <h2 class="h4 mb-3">Guest reviews</h2>
+        <h2 class="h4 mb-3">{% trans "Guest reviews" %}</h2>
         {% for review in reviews %}
         <div class="order-summary-card mb-3">
           <strong>{{ review.user.get_full_name|default:review.user.email }}</strong>
           <span class="badge-soft ms-2">{{ review.rating }}★</span>
+          {% if review.photo %}<div class="mt-2"><img src="{{ review.photo.url }}" alt="" style="max-width:160px;border-radius:12px;"></div>{% endif %}
           <p class="section-copy mb-0 mt-2">{{ review.comment }}</p>
+          {% if review.owner_reply %}<p class="section-copy small mt-2"><em>{% trans "Owner" %}: {{ review.owner_reply }}</em></p>{% endif %}
         </div>
         {% empty %}
-        <p class="section-copy">No reviews yet — be the first.</p>
+        <p class="section-copy">{% trans "No reviews yet — be the first." %}</p>
         {% endfor %}
+
+        {% if also_ordered %}
+        <h2 class="h5 mt-4 mb-3">{% trans "People also ordered" %}</h2>
+        <div class="row g-2">
+          {% for item in also_ordered %}
+          <div class="col-6"><a href="{% url 'menu:detail' item.slug %}">{{ item.name }} · ₹{{ item.discounted_price }}</a></div>
+          {% endfor %}
+        </div>
+        {% endif %}
       </div>
       <div class="col-lg-5">
         {% if user.is_authenticated %}
         <div class="order-summary-card">
-          <h2 class="h5 mb-3">Leave a review</h2>
-          <form method="post" action="{% url 'menu:review' food.slug %}">
+          <h2 class="h5 mb-3">{% trans "Leave a review" %}</h2>
+          <form method="post" action="{% url 'menu:review' food.slug %}" enctype="multipart/form-data">
             {% csrf_token %}
             <div class="mb-3">
-              <label class="form-label">Rating (1–5)</label>
+              <label class="form-label">{% trans "Rating (1–5)" %}</label>
               {{ review_form.rating }}
             </div>
             <div class="mb-3">
-              <label class="form-label">Comment</label>
+              <label class="form-label">{% trans "Comment" %}</label>
               {{ review_form.comment }}
             </div>
-            <button type="submit" class="btn btn-brand w-100">Submit review</button>
+            <div class="mb-3">
+              <label class="form-label">{% trans "Photo (optional)" %}</label>
+              {{ review_form.photo }}
+            </div>
+            <button type="submit" class="btn btn-brand w-100">{% trans "Submit review" %}</button>
           </form>
         </div>
         {% else %}
-        <p class="section-copy"><a href="{% url 'accounts:login' %}?next={{ request.path }}">Sign in</a> to leave a review.</p>
+        <p class="section-copy"><a href="{% url 'accounts:login' %}?next={{ request.path }}">{% trans "Sign in" %}</a> {% trans "to leave a review." %}</p>
         {% endif %}
       </div>
     </div>

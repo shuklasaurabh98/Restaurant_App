@@ -1,4 +1,4 @@
-{% load static %}
+{% load static i18n %}
 <footer class="site-footer">
   <div class="container">
     <div class="row g-4 footer-grid">
@@ -11,38 +11,41 @@
             width="72"
             height="72"
           >
-          <span class="brand-mark__text">{{ SITE_NAME }}</span>
+          <span class="brand-mark__text">
+            <span class="brand-mark__name">Shukla's</span>
+            <span class="brand-mark__tag">Family Restaurant</span>
+          </span>
         </div>
         <p class="footer-tagline">{{ SITE_TAGLINE }}</p>
         <div class="social-links">
-          {% if SITE_INSTAGRAM %}<a href="{{ SITE_INSTAGRAM }}" target="_blank" rel="noopener" aria-label="Instagram"><i class="bi bi-instagram"></i></a>{% endif %}
-          {% if SITE_FACEBOOK %}<a href="{{ SITE_FACEBOOK }}" target="_blank" rel="noopener" aria-label="Facebook"><i class="bi bi-facebook"></i></a>{% endif %}
-          {% if SITE_TWITTER %}<a href="{{ SITE_TWITTER }}" target="_blank" rel="noopener" aria-label="X"><i class="bi bi-twitter-x"></i></a>{% endif %}
-          {% if SITE_WHATSAPP %}<a href="https://wa.me/{{ SITE_WHATSAPP }}" target="_blank" rel="noopener" aria-label="WhatsApp"><i class="bi bi-whatsapp"></i></a>{% endif %}
+          {% if SITE_INSTAGRAM %}<a href="{{ SITE_INSTAGRAM }}" target="_blank" rel="noopener" aria-label="{% trans "Instagram" %}"><i class="bi bi-instagram"></i></a>{% endif %}
+          {% if SITE_FACEBOOK %}<a href="{{ SITE_FACEBOOK }}" target="_blank" rel="noopener" aria-label="{% trans "Facebook" %}"><i class="bi bi-facebook"></i></a>{% endif %}
+          {% if SITE_TWITTER %}<a href="{{ SITE_TWITTER }}" target="_blank" rel="noopener" aria-label="{% trans "X" %}"><i class="bi bi-twitter-x"></i></a>{% endif %}
+          {% if SITE_WHATSAPP %}<a href="https://wa.me/{{ SITE_WHATSAPP }}" target="_blank" rel="noopener" aria-label="{% trans "WhatsApp" %}"><i class="bi bi-whatsapp"></i></a>{% endif %}
         </div>
       </div>
       <div class="col-6 col-lg-2">
-        <h3 class="footer-heading">Explore</h3>
+        <h3 class="footer-heading">{% trans "Explore" %}</h3>
         <ul class="footer-links">
-          <li><a href="{% url 'menu:list' %}">Menu</a></li>
-          <li><a href="{% url 'bookings:book' %}">Reservations</a></li>
-          <li><a href="{% url 'orders:online' %}">Order Online</a></li>
-          <li><a href="{% url 'home:gallery' %}">Gallery</a></li>
-          <li><a href="{% url 'home:reviews' %}">Reviews</a></li>
+          <li><a href="{% url 'menu:list' %}">{% trans "Menu" %}</a></li>
+          <li><a href="{% url 'bookings:book' %}">{% trans "Reservations" %}</a></li>
+          <li><a href="{% url 'orders:online' %}">{% trans "Order Online" %}</a></li>
+          <li><a href="{% url 'home:gallery' %}">{% trans "Gallery" %}</a></li>
+          <li><a href="{% url 'home:reviews' %}">{% trans "Reviews" %}</a></li>
         </ul>
       </div>
       <div class="col-6 col-lg-2">
-        <h3 class="footer-heading">Company</h3>
+        <h3 class="footer-heading">{% trans "Company" %}</h3>
         <ul class="footer-links">
-          <li><a href="{% url 'home:about' %}">About</a></li>
-          <li><a href="{% url 'contact:contact' %}">Contact</a></li>
-          <li><a href="{% url 'home:faq' %}">FAQ</a></li>
-          <li><a href="{% url 'home:terms' %}">Terms</a></li>
-          <li><a href="{% url 'home:privacy' %}">Privacy</a></li>
+          <li><a href="{% url 'home:about' %}">{% trans "About" %}</a></li>
+          <li><a href="{% url 'contact:contact' %}">{% trans "Contact" %}</a></li>
+          <li><a href="{% url 'home:faq' %}">{% trans "FAQ" %}</a></li>
+          <li><a href="{% url 'home:terms' %}">{% trans "Terms" %}</a></li>
+          <li><a href="{% url 'home:privacy' %}">{% trans "Privacy" %}</a></li>
         </ul>
       </div>
       <div class="col-lg-4">
-        <h3 class="footer-heading">Visit</h3>
+        <h3 class="footer-heading">{% trans "Visit" %}</h3>
         <ul class="footer-contact">
           <li><i class="bi bi-geo-alt"></i> {{ SITE_ADDRESS }}</li>
           <li><i class="bi bi-telephone"></i> {{ SITE_PHONE }}</li>
@@ -52,7 +55,7 @@
       </div>
     </div>
     <div class="footer-bottom">
-      <p>&copy; {% now "Y" %} {{ SITE_NAME }}. All rights reserved.</p>
+      <p>&copy; {% now "Y" %} {{ SITE_NAME }}. {% trans "All rights reserved." %}</p>
     </div>
   </div>
 </footer>

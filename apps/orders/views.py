@@ -7,7 +7,9 @@ from django.core.mail import send_mail
 from django.http import HttpResponseBadRequest, JsonResponse
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
+from django.utils.decorators import method_decorator
 from django.views import View
+from django.views.decorators.csrf import csrf_exempt
 from django.views.generic import DetailView, FormView, ListView, TemplateView
 
 from apps.cart.services import CartService, get_or_create_cart_user
@@ -194,6 +196,41 @@ class CheckoutCartView(FormView):
                 coupon_code=form.cleaned_data.get("coupon_code", ""),
                 loyalty_redeem=form.cleaned_data.get("redeem_points", False),
             )
+            tip = form.cleaned_data.get("tip_amount") or 0
+            if tip:
+                order.tip_amount = tip
+                order.total = (order.total + tip).quantize(__import__("decimal").Decimal("0.01"))
+                order.save(update_fields=["tip_amount", "total", "updated_at"])
+            table_id = self.request.session.get("dine_in_table_id")
+            table_no = self.request.session.get("dine_in_table_number")
+            if table_id or table_no:
+                order.fulfillment_type = Order.FulfillmentType.DINE_IN
+                order.table_number = table_no or ""
+                if table_id:
+                    order.dining_table_id = table_id
+                order.delivery_address = f"Dine-in · Table {order.table_number or table_id}"
+                order.delivery_fee = __import__("decimal").Decimal("0.00")
+                order.save(
+                    update_fields=[
+                        "fulfillment_type",
+                        "table_number",
+                        "dining_table_id",
+                        "delivery_address",
+                        "delivery_fee",
+                        "updated_at",
+                    ]
+                )
+                order.recalculate_totals()
+                if tip:
+                    order.tip_amount = tip
+                    order.total = (order.total + tip).quantize(__import__("decimal").Decimal("0.01"))
+                    order.save(update_fields=["tip_amount", "total", "updated_at"])
+                self.request.session.pop("dine_in_table_id", None)
+                self.request.session.pop("dine_in_table_number", None)
+            group = self.request.session.get("group_order_code")
+            if group:
+                order.group_order_code = group
+                order.save(update_fields=["group_order_code", "updated_at"])
         except (ValueError, PaymentError) as exc:
             messages.error(self.request, str(exc))
             return redirect("cart:detail")
@@ -529,7 +566,63 @@ class OrderTrackView(DetailView):
             )
         context["timeline"] = timeline
         context["cancelled"] = False
+        if timeline:
+            done = sum(1 for s in timeline if s["done"])
+            context["progress_pct"] = int((done / len(timeline)) * 100)
+        else:
+            context["progress_pct"] = 0
         return context
+
+
+class OrderTrackStatusAPIView(View):
+    """JSON poll endpoint for live tracking UI."""
+
+    def get(self, request, order_number):
+        order = get_object_or_404(
+            Order.objects.prefetch_related("status_history"),
+            order_number=order_number,
+        )
+        if not _user_can_access_order(request, order):
+            return JsonResponse({"detail": "Not found"}, status=404)
+
+        steps = [
+            Order.Status.AWAITING_PAYMENT,
+            Order.Status.PLACED,
+            Order.Status.CONFIRMED,
+            Order.Status.PREPARING,
+            Order.Status.OUT_FOR_DELIVERY,
+            Order.Status.DELIVERED,
+        ]
+        if order.payment_method == Order.PaymentMethod.COD:
+            steps = steps[1:]
+        if order.fulfillment_type == Order.FulfillmentType.PICKUP:
+            steps = [s for s in steps if s != Order.Status.OUT_FOR_DELIVERY]
+        if getattr(order, "fulfillment_type", None) == "dine_in":
+            steps = [s for s in steps if s != Order.Status.OUT_FOR_DELIVERY]
+
+        terminal = order.status in (Order.Status.DELIVERED, Order.Status.CANCELLED)
+        done = []
+        active = order.status
+        if order.status != Order.Status.CANCELLED:
+            try:
+                idx = steps.index(order.status)
+            except ValueError:
+                idx = 0
+            done = steps[: idx + 1]
+        eta = ""
+        if order.estimated_ready_at:
+            eta = order.estimated_ready_at.strftime("%-I:%M %p")
+        return JsonResponse(
+            {
+                "status": order.status,
+                "status_display": order.get_status_display(),
+                "active": active,
+                "done": done,
+                "eta": eta,
+                "terminal": terminal,
+                "payment_status": order.payment_status,
+            }
+        )
 
 
 class OrderReceiptView(DetailView):
@@ -598,3 +691,85 @@ class OnlineOrderLandingView(TemplateView):
             }
         )
         return context
+
+
+class RazorpayWebhookView(View):
+    """Razorpay payment webhook (signature verified when secret configured)."""
+
+    @method_decorator(csrf_exempt)
+    def dispatch(self, *args, **kwargs):
+        return super().dispatch(*args, **kwargs)
+
+    def post(self, request):
+        import json
+
+        from .payments import verify_webhook_signature
+
+        body = request.body
+        signature = request.META.get("HTTP_X_RAZORPAY_SIGNATURE", "")
+        if not verify_webhook_signature(body, signature):
+            # Allow unsigned in DEBUG when secret empty (local)
+            from django.conf import settings as djsettings
+            from .payments import razorpay_configured
+
+            if not (djsettings.DEBUG and not getattr(djsettings, "RAZORPAY_WEBHOOK_SECRET", "")):
+                return JsonResponse({"ok": False}, status=400)
+        try:
+            payload = json.loads(body.decode() or "{}")
+        except json.JSONDecodeError:
+            return JsonResponse({"ok": False}, status=400)
+        event = payload.get("event", "")
+        entity = (payload.get("payload") or {}).get("payment", {}).get("entity") or {}
+        payment_id = entity.get("id", "")
+        order_id = entity.get("order_id", "")
+        if event == "payment.captured" and order_id:
+            order = Order.objects.filter(razorpay_order_id=order_id).first()
+            if order and order.payment_status != Order.PaymentStatus.PAID:
+                order.payment_status = Order.PaymentStatus.PAID
+                order.razorpay_payment_id = payment_id or order.razorpay_payment_id
+                if order.status == Order.Status.AWAITING_PAYMENT:
+                    order.status = Order.Status.PLACED
+                order.save(
+                    update_fields=[
+                        "payment_status",
+                        "razorpay_payment_id",
+                        "status",
+                        "updated_at",
+                    ]
+                )
+                OrderService._record_status(order, order.status)
+        return JsonResponse({"ok": True})
+
+
+class OrderRefundView(LoginRequiredMixin, View):
+    """Staff/manager refund for a paid online order."""
+
+    def post(self, request, order_number):
+        from decimal import Decimal
+
+        from django.utils import timezone
+
+        if not (request.user.is_staff or getattr(request.user, "role", "") == "manager"):
+            messages.error(request, "Not allowed.")
+            return redirect("home:index")
+        order = get_object_or_404(Order, order_number=order_number)
+        if order.payment_status != Order.PaymentStatus.PAID:
+            messages.error(request, "Only paid orders can be refunded.")
+            return redirect("staff:kitchen")
+        amount = order.total
+        order.refund_amount = amount
+        order.refunded_at = timezone.now()
+        order.payment_status = Order.PaymentStatus.FAILED
+        order.status = Order.Status.CANCELLED
+        order.save(
+            update_fields=[
+                "refund_amount",
+                "refunded_at",
+                "payment_status",
+                "status",
+                "updated_at",
+            ]
+        )
+        OrderService._record_status(order, Order.Status.CANCELLED)
+        messages.success(request, f"Refund recorded for {order.order_number} (₹{amount}).")
+        return redirect("dashboard:owner")

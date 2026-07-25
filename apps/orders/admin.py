@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Coupon, Order, OrderItem, OrderStatusHistory
+from .models import Coupon, FlashDeal, Order, OrderItem, OrderStatusHistory
 from .services import OrderService
 
 
@@ -14,6 +14,14 @@ class OrderStatusInline(admin.TabularInline):
     model = OrderStatusHistory
     extra = 0
     readonly_fields = ("status", "message", "created_at")
+
+
+@admin.register(FlashDeal)
+class FlashDealAdmin(admin.ModelAdmin):
+    list_display = ("title", "percent_off", "starts_at", "ends_at", "is_active")
+    list_filter = ("is_active",)
+    filter_horizontal = ("foods",)
+    search_fields = ("title", "description")
 
 
 @admin.register(Coupon)

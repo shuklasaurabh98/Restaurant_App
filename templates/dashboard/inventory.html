@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Inventory" %} — {{ SITE_NAME }}{% endblock %}
+
+{% block content %}
+<section class="page-hero page-hero--compact">
+  <div class="container">
+    <p class="section-eyebrow">{% trans "Kitchen ops" %}</p>
+    <h1 class="section-title">{% trans "Inventory & 86 board" %}</h1>
+    <p class="section-copy">{% trans "Toggle dishes sold out in real time. Unavailable items hide from the customer menu." %}</p>
+    <a href="{% url 'dashboard:owner' %}" class="btn btn-ghost btn-sm mb-3">{% trans "Back to dashboard" %}</a>
+    <div class="row g-2">
+      {% for food in foods %}
+      <div class="col-md-6">
+        <div class="order-summary-card d-flex justify-content-between align-items-center gap-3">
+          <div>
+            <strong>{{ food.name }}</strong>
+            <div class="section-copy mb-0">{{ food.category.name }} · ₹{{ food.discounted_price }}</div>
+            {% if not food.is_available %}<span class="badge-soft">{% trans "Sold out" %}</span>{% endif %}
+          </div>
+          <form method="post" action="{% url 'dashboard:inventory_toggle' food.pk %}">{% csrf_token %}
+            <button class="btn btn-sm {% if food.is_available %}btn-outline-brand{% else %}btn-brand{% endif %}" type="submit">
+              {% if food.is_available %}{% trans "Mark 86" %}{% else %}{% trans "Restock" %}{% endif %}
+            </button>
+          </form>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

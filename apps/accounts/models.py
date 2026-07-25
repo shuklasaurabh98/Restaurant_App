@@ -1,5 +1,7 @@
 """Account domain models."""
 
+from decimal import Decimal
+
 from django.conf import settings
 from django.contrib.auth.models import AbstractUser, BaseUserManager
 from django.db import models
@@ -42,6 +44,13 @@ class UserManager(BaseUserManager):
 class User(AbstractUser):
     """Custom user authenticated by email."""
 
+    class Role(models.TextChoices):
+        CUSTOMER = "customer", _("Customer")
+        WAITER = "waiter", _("Waiter")
+        KITCHEN = "kitchen", _("Kitchen")
+        DELIVERY = "delivery", _("Delivery")
+        MANAGER = "manager", _("Manager")
+
     username = None
     email = models.EmailField(_("email address"), unique=True, db_index=True)
     phone = models.CharField(_("phone number"), max_length=20, blank=True)
@@ -50,6 +59,27 @@ class User(AbstractUser):
         upload_to="avatars/%Y/%m/",
         blank=True,
         null=True,
+    )
+    role = models.CharField(
+        max_length=20,
+        choices=Role.choices,
+        default=Role.CUSTOMER,
+        db_index=True,
+    )
+    referral_code = models.CharField(max_length=16, blank=True, unique=True, null=True)
+    referred_by = models.ForeignKey(
+        "self",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="referrals",
+    )
+    preferred_branch = models.ForeignKey(
+        "home.Branch",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="customers",
     )
     email_verified = models.BooleanField(_("email verified"), default=False)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -138,3 +168,65 @@ class LoyaltyAccount(models.Model):
 
     def __str__(self):
         return f"{self.user.email} — {self.points} points"
+
+
+class WalletAccount(models.Model):
+    """Store credit / gift card balance."""
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="wallet",
+    )
+    balance = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"{self.user.email} wallet ₹{self.balance}"
+
+
+class GiftCard(models.Model):
+    code = models.CharField(max_length=24, unique=True)
+    amount = models.DecimalField(max_digits=10, decimal_places=2)
+    remaining = models.DecimalField(max_digits=10, decimal_places=2)
+    purchaser = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="purchased_gift_cards",
+    )
+    redeemed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="redeemed_gift_cards",
+    )
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.code
+
+
+class MealSubscription(models.Model):
+    """Weekly meal plan subscription."""
+
+    class Plan(models.TextChoices):
+        WEEKLY_THALI = "weekly_thali", "Weekly Thali"
+        FAMILY_COMBO = "family_combo", "Family Combo"
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="meal_subscriptions",
+    )
+    plan = models.CharField(max_length=40, choices=Plan.choices)
+    is_active = models.BooleanField(default=True)
+    starts_on = models.DateField()
+    next_delivery_on = models.DateField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.user.email} — {self.plan}"
