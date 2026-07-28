@@ -116,4 +116,49 @@
     };
     tick();
   });
+
+  // Home offers popup (auto-open once per browser session)
+  const offersPopup = document.querySelector("[data-offers-popup]");
+  if (offersPopup) {
+    const dismissedKey = "offers-popup-dismissed";
+    const delay = Number(offersPopup.getAttribute("data-offers-delay") || 500);
+    const closeBtn = offersPopup.querySelector(".offers-popup__close");
+
+    const openPopup = () => {
+      offersPopup.hidden = false;
+      requestAnimationFrame(() => offersPopup.classList.add("is-open"));
+      document.body.classList.add("offers-popup-open");
+      if (closeBtn) closeBtn.focus({ preventScroll: true });
+    };
+
+    const closePopup = () => {
+      offersPopup.classList.remove("is-open");
+      document.body.classList.remove("offers-popup-open");
+      window.setTimeout(() => {
+        offersPopup.hidden = true;
+      }, 220);
+      try {
+        sessionStorage.setItem(dismissedKey, "1");
+      } catch (_) {}
+    };
+
+    let alreadyDismissed = false;
+    try {
+      alreadyDismissed = sessionStorage.getItem(dismissedKey) === "1";
+    } catch (_) {}
+
+    if (!alreadyDismissed) {
+      window.setTimeout(openPopup, delay);
+    }
+
+    offersPopup.querySelectorAll("[data-offers-close]").forEach((el) => {
+      el.addEventListener("click", closePopup);
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && offersPopup.classList.contains("is-open")) {
+        closePopup();
+      }
+    });
+  }
 })();

@@ -1,0 +1,99 @@
+{% load static i18n %}
+{# Auto-opens on home when there is a flash deal or discounted dishes. #}
+{% if flash_deal or home_offers %}
+<div
+  class="offers-popup"
+  id="offersPopup"
+  hidden
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="offersPopupTitle"
+  data-offers-popup
+  data-offers-delay="2500"
+>
+  <div class="offers-popup__backdrop" data-offers-close tabindex="-1"></div>
+  <div class="offers-popup__dialog" role="document">
+    <button
+      type="button"
+      class="offers-popup__close"
+      data-offers-close
+      aria-label="{% trans 'Close offers' %}"
+    >
+      <i class="bi bi-x-lg" aria-hidden="true"></i>
+    </button>
+
+    <div class="offers-popup__media" aria-hidden="true">
+      {% with hero=home_offers.0 %}
+      {% if hero and hero.image_static %}
+      <img src="{% static hero.image_static %}" alt="">
+      {% elif hero and hero.image %}
+      <img src="{{ hero.image.url }}" alt="">
+      {% else %}
+      <img src="{% static 'images/gallery/hero-biryani-ambience.jpg' %}" alt="">
+      {% endif %}
+      {% endwith %}
+      <span class="offers-popup__media-shade"></span>
+      <div class="offers-popup__media-copy">
+        <p class="offers-popup__eyebrow">{% trans "Limited time" %}</p>
+        <p class="offers-popup__brand">Shukla's</p>
+        <p class="offers-popup__brand-sub">{% trans "Family Restaurant" %}</p>
+      </div>
+    </div>
+
+    <div class="offers-popup__body">
+      <header class="offers-popup__head">
+        <h2 id="offersPopupTitle">{% trans "Today's best offers" %}</h2>
+        <p>
+          {% if flash_deal %}
+            {% blocktrans with title=flash_deal.title pct=flash_deal.percent_off|floatformat:0 %}{{ title }} · up to {{ pct }}% off{% endblocktrans %}
+          {% else %}
+            {% trans "Save on favourites — discounts apply automatically when you order." %}
+          {% endif %}
+        </p>
+      </header>
+
+      {% if flash_deal %}
+      <div class="offers-popup__flash" data-flash-end="{{ flash_deal.ends_at|date:'c' }}">
+        <div>
+          <strong>{{ flash_deal.title }}</strong>
+          <span>{% if flash_deal.description %}{{ flash_deal.description }}{% else %}{{ flash_deal.percent_off|floatformat:0 }}% {% trans "off selected dishes" %}{% endif %}</span>
+        </div>
+        <div class="offers-popup__timer" data-flash-timer>{% trans "Ends soon" %}</div>
+      </div>
+      {% endif %}
+
+      {% if home_offers %}
+      <ul class="offers-popup__list">
+        {% for food in home_offers %}
+        <li>
+          <a href="{% url 'menu:detail' food.slug %}" class="offers-popup__item">
+            <span class="offers-popup__thumb">
+              {% if food.image_static %}
+              <img src="{% static food.image_static %}" alt="" loading="lazy">
+              {% elif food.image %}
+              <img src="{{ food.image.url }}" alt="" loading="lazy">
+              {% endif %}
+            </span>
+            <span class="offers-popup__item-copy">
+              <strong>{{ food.name }}</strong>
+              <span>{{ food.category.name }}</span>
+              <span class="offers-popup__price">
+                <em>₹{{ food.discounted_price }}</em>
+                <s>₹{{ food.price }}</s>
+              </span>
+            </span>
+            <span class="offers-popup__badge">{% blocktrans with pct=food.discount|floatformat:0 %}{{ pct }}% OFF{% endblocktrans %}</span>
+          </a>
+        </li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+
+      <div class="offers-popup__actions">
+        <a href="{% url 'home:offers' %}" class="btn btn-brand">{% trans "View all offers" %}</a>
+        <a href="{% url 'orders:online' %}" class="btn btn-outline-brand">{% trans "Order now" %}</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
